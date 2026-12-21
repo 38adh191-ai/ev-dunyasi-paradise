@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#000000" />
+<title>Ev Dünyası Paradise · Balkonlu 1+1 ve 2+1 eşyalı daireler · Talas</title>
+<meta name="description" content="Ev Dünyası Paradise: Talas'ta balkonlu, geniş 1+1 (40 m²) ve 2+1 (60 m²) eşyalı daireler. Otobüs durağı kapıda, Öğretmen Akademisi'ne özel servis." />
+<!-- WhatsApp'ta bağlantı kartı (fotoğraf + başlık + açıklama). Yayın adresi: GitHub Pages (21.12.2026).
+     Depo adı ya da alan adı değişirse og:image ve og:url de değişmeli. -->
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Ev Dünyası Paradise · Balkonlu 1+1 ve 2+1 daireler" />
+<meta property="og:description" content="Geniş, balkonlu, eşyalı daireler; Talas. Oda oda gezin, videoyu izleyin, konumu ve kiralama koşullarını görün." />
+<meta property="og:image" content="https://38adh191-ai.github.io/ev-dunyasi-paradise/gorseller/paylasim.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:url" content="https://38adh191-ai.github.io/ev-dunyasi-paradise/" />
+<meta property="og:locale" content="tr_TR" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+<!-- Gerçek harita: Leaflet (açık kaynak harita kütüphanesi) ve OpenStreetMap/CARTO harita görüntüleri.
+     İnternet yoksa ya da yüklenemezse sayfadaki çizim harita görünür. -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+<style>
+  /* Ev Dünyası Paradise · eşyalı 1+1 ve 2+1 daire tanıtımı (Larissa, İcon 216, Lotus ve Elegance Garden sayfalarının aynı tasarımı). Kiracıya bağlantı olarak gönderilir.
+     Kaydırarak anlatım: .sahne bölümlerinin içindeki .yapiskan ekrana yapışır, kaydırdıkça içi değişir
+     (cümle, tramvay yolculuğu, oda fotoğrafı, harita noktası). İlerleme sayfanın sonundaki betikte hesaplanır.
+     Konum, mesafe ve süreler Google Haritalar'dan alındı (18.12.2026). Henüz gelmeyen bilgilerin üzerinde "Örnek" yazar.
+     Fotoğraflar gorseller/ klasöründedir; İCON fotoğraflarından seçildi, ışık ve renk düzeltildi, 1600 px'e küçültüldü. */
+  /* 19.12.2026 kararı: Apple tarzı. Bölümler beyaz (#fff), açık gri (#f5f5f7) ve siyah (#000) zeminler arasında değişir;
+     süs gölgeler ve renkli lekeler yok, kartlar düz. Başlıklarda vurgulu kısım (em) eğik değil, geçişli renkli (--em).
+     19.12.2026: vurgu rengi Ev Dünyası turuncusu (--turuncu düğmeler, --turuncu-acik siyah zeminde yazı/simge, --em başlık vurgusu).
+     Nardo grisi de denendi; kullanıcı tamamen turuncu tasarımı seçti.
+     Yeşil yalnız tramvay bölümünde ve WhatsApp düğmesinde.
+     Yazı tipi: Apple cihazlarda SF Pro (sistem yazısı), diğerlerinde Inter. Açıklama yazıları koyu gri (#424245), soluk değil. */
+  :root {
+    --zemin: #f5f5f7; --kart: #ffffff; --cizgi: #d2d2d7;
+    --yazi: #1d1d1f; --yazi2: #424245;
+    --vurgu: #1d1d1f; --vurgu-koyu: #000000; --vurgu-acik: #ff8c2e; --tint: #f5f5f7; --canli: #424245;
+    --hardal: #c9a15a; --antrasit: #1d1d1f; --sampanya: #ff8c2e;
+    --tramvay: #12924a; --turuncu: #e85d04; --turuncu-koyu: #cc4f00; --turuncu-acik: #ff8c2e;
+    --gece: #000000; --gece-yazi2: #d2d2d7;
+    --em: linear-gradient(90deg, #e04f00 0%, #ff8a00 100%);
+    --yazi-tipi: Inter, -apple-system, "Segoe UI", system-ui, sans-serif;
+    --ekran: 100vh; /* yapışkan ekran yüksekliği; telefonda adres çubuğu oynamasın diye aşağıda svh */
+  }
+  @supports (height: 100svh) { :root { --ekran: 100svh; } }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--yazi-tipi); color: var(--yazi); background: var(--zemin); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  svg.i { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* "Örnek" rozeti: henüz gerçek bilgi gelmemiş her yerde durur. */
+  .ornek { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; font-style: normal; color: #7a4b00; background: #fff1d6; vertical-align: 3px; white-space: nowrap; }
+
+  /* ---------- Ortak bölüm yapısı ---------- */
+  .sahne { position: relative; }
+  .yapiskan { position: sticky; top: 0; height: var(--ekran); overflow: hidden; }
+  .koyu { background: var(--gece); color: #fff; }
+  /* Üst yazı: başlığın üstünde küçük, kalın, büyük harfli ve aralıklı satır. */
+  .ust-yazi { font-size: 12.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--vurgu); }
+  .koyu .ust-yazi { color: var(--vurgu-acik); }
+  .baslik { font-size: clamp(30px, 7.4vw, 56px); line-height: 1.06; font-weight: 800; letter-spacing: -0.035em; }
+  /* Başlıklardaki vurgulu kısım (em): eğik, tırnaklı yazı (Georgia) ve geçişli renk. Bölümler --em ile kendi geçişini verir. */
+  h2 em { font-family: Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -0.02em; padding-right: 0.06em; background: var(--em); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+  .koyu { --em: linear-gradient(90deg, #ff7a1a 0%, #ffb04a 100%); }
+  .aciklama { font-size: clamp(16px, 4.1vw, 19px); line-height: 1.5; color: var(--yazi2); }
+  .koyu .aciklama { color: var(--gece-yazi2); }
+  /* Tam ekran bölüm: her biri en az bir ekran boyu; içerik dikeyde ortada, üst çubuğun altında kalmaz. */
+  .tam { min-height: var(--ekran); display: flex; flex-direction: column; justify-content: center; padding: calc(68px + env(safe-area-inset-top)) 22px max(28px, env(safe-area-inset-bottom)); }
+  .tam > .ic { width: 100%; max-width: 1080px; margin: 0 auto; }
+  .tam .baslik { margin-top: 8px; }
+  .tam .aciklama { margin-top: 12px; max-width: 620px; }
+  .kaynak { margin-top: 16px; font-size: 13px; line-height: 1.45; color: var(--yazi2); }
+
+  /* Kaydırınca beliren öğeler. --s sıra numarasıdır (art arda gecikme). */
+  .belir { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: calc(var(--s, 0) * 0.07s); }
+  .belir.gorunur { opacity: 1; transform: none; }
+
+  /* Kaydırma adımları: yapışkan bölümde (data-adimlar="N") data-adim="k" olan öğe, bölüm ilerlemesi k/N'ye gelince belirir;
+     geri kaydırınca yeniden gizlenir. Bölümün ilerlemesi ayrıca --p (0–1) değişkeniyle CSS'e verilir. */
+  [data-adim] { opacity: 0; transform: translateY(26px); transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  [data-adim].acik { opacity: 1; transform: none; }
+
+  /* ---------- Üst çubuk: kapaktan sonra belirir; yol tarifi ve arama tek dokunuşta ---------- */
+  .ust-cubuk { position: fixed; z-index: 50; top: 0; left: 0; right: 0; height: calc(48px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 12px 0 18px; display: flex; align-items: center; gap: 10px; background: rgba(251, 251, 253, 0.8); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 0.5px 0 rgba(0, 0, 0, 0.12); transform: translateY(-100%); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.4s, color 0.4s; }
+  .ust-cubuk.gorunur { transform: none; }
+  .ust-cubuk.koyu-zemin { background: rgba(22, 22, 23, 0.8); color: #fff; box-shadow: 0 0.5px 0 rgba(255, 255, 255, 0.1); }
+  .ust-cubuk .ad { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ust-cubuk .ad b { font-weight: 600; color: var(--turuncu); }
+  .ust-cubuk.koyu-zemin .ad b { color: var(--turuncu-acik); }
+  .ust-cubuk .ad span { font-weight: 500; }
+  .ust-cubuk .kisa { display: flex; gap: 6px; }
+  .ust-cubuk .kisa a { height: 30px; padding: 0 12px; border-radius: 980px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; }
+  .ust-cubuk .kisa a svg { width: 15px; height: 15px; }
+  .ust-cubuk .kisa a.ana { color: #fff; background: var(--turuncu); }
+  .ilerleme { position: fixed; z-index: 51; top: 0; left: 0; height: 2px; width: 0; background: var(--turuncu); }
+
+  /* ---------- Fotoğraf yer tutucusu ----------
+     Gerçek fotoğraf gelince <div class="foto"> yerine <img class="foto" src="gorseller/..."> konur; görünüm aynı kalır. */
+  .foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; align-content: center; gap: 10px; color: rgba(60, 45, 30, 0.72); background: radial-gradient(80% 70% at 30% 20%, rgba(255, 255, 255, 0.55), transparent 60%), linear-gradient(160deg, var(--t1, #e9e1d6), var(--t2, #cbbba6)); }
+  .foto svg { width: 54px; height: 54px; }
+  .foto span { font-size: 13px; font-weight: 600; letter-spacing: 0.01em; }
+  .foto.koyu-ton { color: rgba(255, 255, 255, 0.75); }
+
+  /* ---------- 1. Kapak (sinematik, koyu) ----------
+     19.12.2026: kullanıcı üç örnekten "A · Sinematik"i seçti. Bina tam ekran; üstte ve altta karartma, yazılar ortada.
+     Başlık Playfair Display (tırnaklı), ikinci satır eğik. Düğme ince beyaz çerçeveli hap. */
+  #kapak { height: 160vh; background: #000; color: #fff; }
+  #kapak .kapak-foto { position: absolute; inset: 0; }
+  #kapak .foto { object-position: 58% 35%; will-change: transform; }
+  @media (max-width: 700px) { #kapak .foto { object-position: 50% 0; } }
+  #kapak .karart { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0) 22%, rgba(0, 0, 0, 0) 42%, rgba(0, 0, 0, 0.8) 68%, #000 100%); }
+  /* Üstte marka: ince çizgiler arasında aralıklı büyük harfler. */
+  .kapak-ust { position: absolute; top: calc(26px + env(safe-area-inset-top)); left: 0; right: 0; text-align: center; animation: yaziGir 1s both; }
+  .marka-satir { display: inline-flex; align-items: center; gap: 14px; padding-left: 0.42em; font-size: 12.5px; font-weight: 600; letter-spacing: 0.42em; text-transform: uppercase; }
+  .marka-satir::before, .marka-satir::after { content: ""; width: 26px; height: 1px; background: currentColor; }
+  .marka-alt { display: block; margin-top: 7px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.32em; text-transform: uppercase; color: #d2d2d7; }
+  #kapak .yazi { position: absolute; left: 0; right: 0; bottom: max(52px, env(safe-area-inset-bottom)); padding: 0 24px; text-align: center; will-change: transform, opacity; }
+  #kapak .cizgi { width: 44px; height: 2px; margin: 0 auto 20px; background: var(--turuncu); animation: yaziGir 1s 0.2s both; }
+  #kapak h1.slogan { font-family: "Playfair Display", Georgia, serif; font-size: clamp(32px, 8.6vw, 88px); font-weight: 400; line-height: 1.06; letter-spacing: -0.01em; animation: kelimeGir 1.2s 0.3s both; }
+  #kapak h1.slogan i { font-style: italic; }
+  #kapak .alt { margin-top: 18px; font-size: 12px; font-weight: 600; letter-spacing: 0.26em; text-transform: uppercase; color: #e5e5ea; animation: yaziGir 1s 0.7s both; }
+  #kapak .cta { display: inline-flex; align-items: center; height: 48px; margin-top: 28px; padding: 0 30px; border-radius: 980px; font-size: 15px; font-weight: 500; letter-spacing: 0.04em; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75); transition: background 0.25s, color 0.25s; animation: yaziGir 1s 0.9s both; }
+  #kapak .cta:hover { color: #000; background: #fff; }
+  @keyframes kelimeGir { from { opacity: 0; transform: translateY(0.4em); filter: blur(10px); } }
+  @keyframes yaziGir { from { opacity: 0; transform: translateY(16px); } }
+
+  /* ---------- 2. Daire özeti (tam ekran, açık) ----------
+     "Eşyalı ve hazır." ve altında daire sayısı, metrekare ve kişi sayısı; ekrana gelince sırayla belirir. */
+  /* Telefonda üç bilgi alt alta satır olur (solda büyük rakam, sağda açıklama); geniş ekranda yan yana. Başlık kaydırdıkça biraz küçülüp yukarı çıkar. */
+  #neden { height: 220vh; background: #fff; }
+  #neden .ic { max-width: 760px; text-align: center; }
+  #neden h2 { font-size: clamp(46px, 12.5vw, 92px); font-weight: 800; letter-spacing: -0.045em; line-height: 1.02; transform-origin: center; transform: scale(calc(1.06 - var(--p, 0) * 0.08)); }
+  #neden h2 em { font-family: Georgia, serif; font-style: italic; font-weight: 400; color: var(--vurgu); }
+  #neden .aciklama { margin: 14px auto 0; }
+  #neden .ozet { display: grid; gap: 10px; margin-top: 30px; }
+  #neden .ozet > div { display: grid; grid-template-columns: 122px 1fr; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 22px; text-align: left; background: var(--zemin); }
+  #neden .ozet b { font-size: 34px; font-weight: 800; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #neden .ozet small { font-size: 15px; line-height: 1.4; color: var(--yazi2); }
+  #neden .ozet .yildiz { font-style: normal; font-size: 0.7em; color: #f5a524; }
+  @media (min-width: 760px) {
+    #neden .ozet { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    #neden .ozet > div { grid-template-columns: 1fr; padding: 26px; text-align: center; }
+    #neden .ozet b { font-size: 48px; }
+  }
+  /* ---------- 3. Ulaşım: iki yolculuk (yapışkan) ----------
+     #yuruyus: insan figürü kaydırdıkça hat boyunca iner, yürürken bacakları ve kolları sallanır;
+     geçtiği durakların noktası dolar, dakika sayacı ilerler (kapı 0 dk → Kafeler Caddesi 7 dk).
+     #tramvayla: aynı yapı; tramvay Talas Belediyesi durağından üniversite, hastane, AVM ve şehir merkezine gider.
+     Süreler Google Haritalar'dan (18.12.2026, kapıdan kapıya); Kafeler Caddesi süresi kullanıcıdan.
+     Yeşil yalnız #tramvayla bölümünde (yerel renk değişkenleri). */
+  .yolculuk { height: 290vh; }
+  .yolculuk .yapiskan { display: grid; grid-template-rows: auto 1fr auto; gap: 16px; padding: calc(64px + env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom)); background: var(--zemin); }
+  #tramvayla { --vurgu: #12924a; --vurgu-koyu: #0c6b36; --tint: #eef8f1; --canli: #22c55e; --em: linear-gradient(90deg, #0c6b36 0%, #1fa35a 100%); }
+  #tramvayla .yapiskan { background: var(--tint); }
+  .yolculuk .ust-yazi { color: var(--vurgu-koyu); }
+  .yolculuk .baslik { margin-top: 6px; font-size: clamp(30px, 7.6vw, 52px); }
+  .yolculuk .baslik em { color: var(--vurgu); }
+  .yolculuk .sayac-alani { display: flex; align-items: baseline; gap: 10px; margin-top: 10px; }
+  .yolculuk .sayac-alani b { font-size: clamp(56px, 16vw, 104px); font-weight: 800; letter-spacing: -0.06em; line-height: 0.9; color: var(--vurgu-koyu); font-variant-numeric: tabular-nums; }
+  .yolculuk .sayac-alani span { font-size: 17px; font-weight: 600; color: var(--yazi2); }
+  .rota { position: relative; min-height: 0; margin-left: 6px; }
+  .rota .ray { position: absolute; left: 17px; top: 14px; bottom: 14px; width: 4px; border-radius: 2px; background: rgba(0, 0, 0, 0.08); }
+  .rota .ray b { display: block; width: 100%; height: 0; border-radius: 2px; background: var(--vurgu); }
+  #yuruyus .rota .ray b { background: repeating-linear-gradient(180deg, var(--vurgu) 0 6px, transparent 6px 11px); }
+  .rota .durak { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 14px; transform: translateY(-50%); }
+  .rota .durak > i { width: 38px; flex: none; display: grid; place-items: center; }
+  .rota .durak > i::before { content: ""; width: 14px; height: 14px; border-radius: 7px; background: #fff; box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.18); transition: box-shadow 0.35s, transform 0.35s; }
+  .rota .durak.gecildi > i::before { box-shadow: inset 0 0 0 7px var(--vurgu); }
+  .rota .durak.burada > i::before { transform: scale(1.35); box-shadow: inset 0 0 0 7px var(--vurgu), 0 0 0 6px color-mix(in srgb, var(--vurgu) 22%, transparent); }
+  .rota .durak .orta { flex: 1; min-width: 0; }
+  .rota .durak b { display: block; font-size: 16.5px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rota .durak small { display: block; margin-top: 1px; font-size: 13.5px; color: var(--yazi2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rota .durak em { flex: none; font-style: normal; font-size: 13.5px; font-weight: 800; padding: 5px 10px; border-radius: 999px; color: var(--yazi); background: rgba(0, 0, 0, 0.06); transition: background 0.35s, color 0.35s; font-variant-numeric: tabular-nums; }
+  .rota .durak.gecildi em { color: #fff; background: var(--vurgu); }
+  /* Hareket eden figür (yaya ya da tramvay) */
+  .rota .figur { position: absolute; left: 0; top: 14px; width: 38px; height: 38px; margin-top: -19px; border-radius: 13px; display: grid; place-items: center; color: #fff; background: var(--vurgu); box-shadow: 0 8px 20px color-mix(in srgb, var(--vurgu) 40%, transparent); z-index: 2; }
+  .rota .figur svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+  /* Yaya: kutusuz, büyük ve kalın çizgili insan figürü (yeşil değil, sayfanın ana rengi). */
+  #yuruyus .rota .figur { width: 50px; height: 58px; margin-top: -34px; left: -6px; border-radius: 0; background: none; box-shadow: none; color: var(--vurgu-koyu); }
+  #yuruyus .rota .figur svg { width: 56px; height: 56px; stroke-width: 2.8; filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 2px #fff); }
+  #yuruyus .rota .figur::after { content: ""; position: absolute; left: 50%; bottom: -4px; width: 26px; height: 6px; margin-left: -13px; border-radius: 50%; background: rgba(0, 0, 0, 0.16); }
+  /* Yürüyen insan: kaydırırken (.hareket) bacaklar ve kollar sallanır. */
+  .kisi .uzuv { transform-box: view-box; animation: salla 0.5s ease-in-out infinite alternate; animation-play-state: paused; }
+  /* Kollar ve bacaklar düz aşağı çizilir; karşılıklı olarak ±28° sallanır (durunca adım atmış hâlde kalır). */
+  .kisi .bacak1, .kisi .bacak2 { transform-origin: 12px 13.6px; }
+  .kisi .kol1, .kisi .kol2 { transform-origin: 12px 8.4px; }
+  .kisi .bacak1, .kisi .kol2 { animation-name: sallaA; }
+  .kisi .bacak2, .kisi .kol1 { animation-name: sallaB; }
+  .kisi.hareket .uzuv { animation-play-state: running; }
+  @keyframes sallaA { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
+  @keyframes sallaB { from { transform: rotate(28deg); } to { transform: rotate(-28deg); } }
+  .tramvay-ikon.hareket { animation: sars 0.25s ease-in-out infinite alternate; }
+  @keyframes sars { to { transform: translateY(-1.5px); } }
+  .yolculuk .not { font-size: 13px; line-height: 1.45; color: var(--yazi2); }
+  @media (min-width: 900px) {
+    .yolculuk .yapiskan { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); grid-template-rows: 1fr auto; column-gap: 60px; padding: 84px max(40px, calc((100vw - 1100px) / 2)) 36px; }
+    .yolculuk .bas { align-self: center; }
+    .rota { grid-column: 2; grid-row: 1 / 3; }
+  }
+
+  .rota .durak small strong { display: inline-block; padding: 1px 7px; border-radius: 6px; font-weight: 800; color: var(--antrasit); background: var(--sampanya); }
+
+  /* ---------- Servis ve etkinlik stilleri: diğer binaların sayfalarından kalmadır; bu sayfada servis bölümü yok. ----------
+     Çizimde bina kesik çizgiyle Papatya Caddesi'ne bağlanır; caddeden üç hat çıkar. Kaydırdıkça araçlar hat boyunca ilerler,
+     arkalarındaki turuncu çizgi dolar; sırası gelen hattın yazısı ve alttaki kartı parlar.
+     ("etkinlik" adlı stiller İcon 216 sayfasındaki etkinlik bölümünden kalmadır; aynı kart görünümü kullanılıyor.) */
+  :is(#etkinlik, #servis) { height: 260vh; background: #000; }
+  .servis-rozet { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 9px; border-radius: 999px; font-size: 13px; font-weight: 800; letter-spacing: 0.04em; color: var(--antrasit); background: var(--sampanya); }
+  .servis-rozet svg { width: 17px; height: 17px; }
+  :is(#etkinlik, #servis) h2 { margin-top: 16px; font-size: clamp(34px, 9.4vw, 64px); font-weight: 800; letter-spacing: -0.045em; line-height: 1.02; }
+  :is(#etkinlik, #servis) h2 em { display: block; font-family: Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -0.02em; color: var(--sampanya); }
+  .servis-alt { margin-top: 10px; font-size: clamp(17px, 4.3vw, 21px); color: var(--gece-yazi2); }
+  .servis-dongu { max-width: 620px; margin-top: 20px; padding: 16px 20px 14px; border-radius: 28px; background: #1d1d1f; }
+  .servis-dongu svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .dongu-taban { fill: none; stroke: rgba(255, 255, 255, 0.09); stroke-width: 16; }
+  .dongu-orta { fill: none; stroke: rgba(255, 255, 255, 0.3); stroke-width: 1.2; stroke-dasharray: 4 6; }
+  .dongu-dolu { fill: none; stroke: var(--sampanya); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
+  .serit { font: 800 11px var(--yazi-tipi); letter-spacing: 0.16em; fill: #c3c7cd; transition: fill 0.3s; }
+  .serit.etkin { fill: var(--sampanya); }
+  .durak-ad { font: 700 11.5px var(--yazi-tipi); fill: #fff; }
+  .servis-arac { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45)); }
+  /* Servis bölümü (Lotus): üç hat; sırası gelen hattın aracı ve yazısı parlar, diğerleri soluk durur. */
+  #servis .servis-arac { opacity: 0.45; transition: opacity 0.3s; }
+  #servis .servis-arac.etkin { opacity: 1; }
+  #servis .hat-taban { fill: none; stroke: rgba(255, 255, 255, 0.09); stroke-width: 12; stroke-linecap: round; }
+  #servis .cadde { fill: rgba(255, 255, 255, 0.09); }
+  /* Servis bölümü: ortadaki yön oku ve alttaki Gidiş / Dönüş kartları */
+  .yon-ok { transform-box: fill-box; transform-origin: center; transition: transform 0.5s cubic-bezier(0.3, 1.3, 0.5, 1); }
+  .yon-ok.donus { transform: rotate(180deg); }
+  .servis-ayak { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 620px; margin-top: 12px; }
+  .ayak { padding: 14px; border-radius: 20px; background: #1d1d1f; box-shadow: inset 0 0 0 1px transparent; transition: background 0.4s, box-shadow 0.4s; }
+  .ayak.etkin { background: rgba(255, 140, 46, 0.12); box-shadow: inset 0 0 0 1px rgba(255, 140, 46, 0.5); }
+  .ayak-ust { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--sampanya); }
+  .ayak-ust svg { width: 18px; height: 18px; }
+  #ayak-donus .ayak-ust svg { transform: scaleX(-1); }
+  .ayak p { margin-top: 6px; font-size: 15px; line-height: 1.4; color: #fff; }
+  .ayak i { display: block; height: 3px; margin-top: 12px; border-radius: 2px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+  .ayak i b { display: block; height: 100%; width: 0; background: var(--sampanya); }
+  .etkinlik-kartlar { display: grid; gap: 8px; max-width: 620px; margin-top: 12px; }
+  .etkinlik-kart { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 18px; background: #1d1d1f; box-shadow: inset 0 0 0 1px transparent; transition: background 0.4s, box-shadow 0.4s; }
+  .etkinlik-kart.etkin { background: rgba(255, 140, 46, 0.12); box-shadow: inset 0 0 0 1px rgba(255, 140, 46, 0.5); }
+  .etkinlik-kart > i { width: 36px; height: 36px; border-radius: 12px; flex: none; display: grid; place-items: center; color: var(--antrasit); background: var(--sampanya); }
+  .etkinlik-kart > i svg { width: 20px; height: 20px; }
+  .etkinlik-kart b { display: block; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+  .etkinlik-kart span { display: block; margin-top: 1px; font-size: 14px; line-height: 1.35; color: #e4e6ea; }
+  /* Geniş ekranda: solda başlık ve Gidiş/Dönüş kartları (alt alta), sağda büyük yol çizimi. */
+  @media (min-width: 900px) {
+    :is(#etkinlik, #servis) .ic { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); grid-template-rows: auto auto auto 1fr; column-gap: 64px; align-content: center; max-width: 1160px; }
+    :is(#etkinlik, #servis) .ic > * { grid-column: 1; }
+    :is(#etkinlik, #servis) .servis-rozet { justify-self: start; }
+    :is(#etkinlik, #servis) h2 { font-size: clamp(42px, 4.2vw, 58px); }
+    :is(#etkinlik, #servis) .servis-dongu { grid-column: 2; grid-row: 1 / span 4; align-self: center; max-width: none; margin-top: 0; padding: 26px 30px 22px; }
+    .servis-ayak { grid-template-columns: 1fr; gap: 12px; max-width: 460px; margin-top: 28px; align-self: start; }
+    .ayak { padding: 18px 20px; }
+    .ayak p { font-size: 16.5px; }
+    .etkinlik-kartlar { gap: 10px; max-width: 460px; margin-top: 26px; align-self: start; }
+  }
+
+  /* ---------- 5. Oda oda gezinti (yapışkan) ----------
+     Telefonda: üstte başlık ve sayaç, ortada büyük fotoğraf, altta oda adı ve açıklama, en altta ilerleme çizgileri.
+     Geniş ekranda: solda yazı, sağda fotoğraf. Kaydırdıkça fotoğraf yumuşakça değişir ve yavaşça yakınlaşır. */
+  /* 19.12.2026: fotoğraflar aşağı kaydırmayla değil YANA kaydırmayla değişir (kullanıcı isteği). Bölüm tek ekran boyudur. */
+  .gezinti { height: auto; }
+  .gezinti .yapiskan { display: grid; grid-template-rows: auto 1fr auto auto; gap: 14px; padding: calc(66px + env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom)); background: var(--zemin); }
+  .gz-ust { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px; }
+  .gz-ust .ad { font-size: 17px; font-weight: 600; }
+  .gz-ust .sayac { font-size: 13.5px; font-weight: 600; color: var(--yazi2); font-variant-numeric: tabular-nums; }
+  .gz-foto { position: relative; min-height: 0; border-radius: 28px; overflow: hidden; background: #ddd5ca; }
+  /* Yana kayan şerit: her fotoğraf tam genişlikte bir kare; parmakla (ya da dokunmatik yüzeyle) kaydırınca kareye oturur. */
+  .gz-serit { position: absolute; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .gz-serit::-webkit-scrollbar { display: none; }
+  .gz-serit .kat { position: relative; flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; }
+  /* Ok düğmeleri (fareyle kullanım için) ve ilk açılıştaki "yana kaydırın" ipucu */
+  .yan-ok { position: absolute; z-index: 3; top: 50%; width: 40px; height: 40px; margin-top: -20px; border-radius: 20px; display: grid; place-items: center; color: var(--yazi); background: rgba(255, 255, 255, 0.9); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22); transition: opacity 0.25s, transform 0.2s; }
+  .yan-ok:active { transform: scale(0.92); }
+  .yan-ok svg { width: 20px; height: 20px; stroke-width: 2.4; }
+  .yan-ok.geri { left: 10px; }
+  .yan-ok.geri svg { transform: scaleX(-1); }
+  .yan-ok.ileri { right: 10px; }
+  .yan-ok[disabled] { opacity: 0; pointer-events: none; }
+  .yan-ipucu { position: absolute; z-index: 3; right: 14px; bottom: 14px; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #fff; background: rgba(20, 19, 18, 0.55); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); transition: opacity 0.4s; animation: yanIpucu 1.6s ease-in-out infinite; }
+  .yan-ipucu svg { width: 15px; height: 15px; stroke-width: 2.4; }
+  .yan-ipucu.gizli { opacity: 0; }
+  @keyframes yanIpucu { 50% { transform: translateX(-6px); } }
+  .gz-foto .oda-cip { position: absolute; z-index: 2; left: 14px; bottom: 14px; padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #fff; background: rgba(20, 19, 18, 0.55); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .gz-metin { position: relative; height: 104px; }
+  .gz-m { position: absolute; inset: 0; padding: 0 4px; opacity: 0; transform: translateY(18px); transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); pointer-events: none; }
+  .gz-m.etkin { opacity: 1; transform: none; }
+  .gz-m h3 { font-size: 26px; font-weight: 800; letter-spacing: -0.035em; }
+  .gz-m ul { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .gz-m li { display: inline-flex; align-items: center; gap: 6px; height: 29px; padding: 0 11px 0 8px; border-radius: 999px; font-size: 14px; font-weight: 600; background: #fff; box-shadow: inset 0 0 0 1px var(--cizgi); }
+  .gz-m li svg { width: 15px; height: 15px; color: var(--vurgu); stroke-width: 2.8; }
+  .gz-cubuk { display: flex; gap: 5px; padding: 0 4px; }
+  .gz-cubuk i { flex: 1; height: 3px; border-radius: 2px; background: #d6d6db; overflow: hidden; cursor: pointer; }
+  .gz-cubuk i b { display: block; height: 100%; width: 0; background: var(--yazi); transition: width 0.3s; }
+  .gz-cubuk i.etkin b { width: 100%; }
+  @media (min-width: 900px) {
+    .gezinti .yapiskan { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); grid-template-rows: auto 1fr auto; column-gap: 48px; padding: 84px max(40px, calc((100vw - 1180px) / 2)) 40px; }
+    .gz-ust { grid-column: 1 / -1; }
+    .gz-foto { grid-column: 2; grid-row: 2 / 4; }
+    .gz-metin { grid-column: 1; grid-row: 2; align-self: center; height: 260px; }
+    .gz-m h3 { font-size: 46px; }
+    .gz-m p { font-size: 19px; margin-top: 12px; }
+    .gz-cubuk { grid-column: 1; grid-row: 3; align-self: end; }
+  }
+
+  /* ---------- 5b. Galeri (yapışkan, yatay) ----------
+     Daireler farklı renklerde döşendi. Aşağı kaydırdıkça fotoğraf şeridi sola kayar; ortadaki kart büyür. */
+  #galeri { height: auto; }
+  #galeri .yapiskan { display: grid; grid-template-rows: auto 1fr auto; gap: 18px; padding: calc(70px + env(safe-area-inset-top)) 0 max(24px, env(safe-area-inset-bottom)); background: #fff; }
+  #galeri .bas { padding: 0 22px; max-width: 1180px; width: 100%; margin: 0 auto; text-align: center; }
+  #galeri .bas .aciklama { margin-left: auto; margin-right: auto; }
+  #galeri .bas .baslik { margin-top: 8px; }
+  #galeri .bas .aciklama { margin-top: 10px; }
+  /* Şerit yana kaydırılır (aşağı kaydırmayla ilerlemez); kartlar ortaya oturur, ortadaki kart büyür. */
+  .galeri-kap { position: relative; min-height: 0; }
+  .galeri-alan { position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .galeri-alan::-webkit-scrollbar { display: none; }
+  .galeri-ray { position: absolute; top: 0; bottom: 0; left: 0; display: flex; align-items: center; gap: 14px; padding: 0 11vw; }
+  .galeri-kart { position: relative; flex: none; height: 100%; aspect-ratio: 3 / 4; max-width: 78vw; border-radius: 28px; overflow: hidden; background: #e8ece9; scroll-snap-align: center; transform: scale(var(--b, 0.9)); transition: transform 0.2s linear; }
+  .galeri-kart img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .galeri-kart span { position: absolute; left: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px 7px 8px; border-radius: 999px; font-size: 13.5px; font-weight: 700; color: #fff; background: rgba(20, 19, 18, 0.55); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .galeri-kart span i { width: 14px; height: 14px; border-radius: 7px; background: var(--r); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.8); }
+  #galeri .not { padding: 0 22px; font-size: 13.5px; color: var(--yazi2); text-align: center; }
+
+  /* ---------- 8. Konum ve yol tarifi (tam ekran) ----------
+     Telefonda: başlık, harita (kalan yeri doldurur), nokta adları, adres, düğmeler, arabayla süreler.
+     Geniş ekranda: solda yazılar, sağda kare harita. Kaydırdıkça noktalar sırayla yanar, harita hafifçe uzaklaşır. */
+  #konum { height: 240vh; background: #fff; }
+  #konum .yapiskan { padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+  #konum .ic { flex: 1; min-height: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(160px, 1fr) auto auto auto auto; gap: 12px; }
+  #konum .bas .baslik { margin-top: 6px; }
+  .harita { position: relative; min-height: 0; border-radius: 26px; overflow: hidden; background: #ecebe6; box-shadow: inset 0 0 0 1px var(--cizgi); }
+  .harita > svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: scale(calc(1.14 - var(--p, 0) * 0.14)); }
+  .harita .nokta { transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1); transform-box: fill-box; transform-origin: center; }
+  .harita .nokta.etkin { transform: scale(1.35); }
+  .harita .hat { fill: none; stroke: var(--vurgu); stroke-width: 2.5; stroke-dasharray: 5 6; opacity: 0; transition: opacity 0.4s; animation: hatAk 0.9s linear infinite; }
+  .harita .hat.etkin { opacity: 1; }
+  @keyframes hatAk { to { stroke-dashoffset: -22; } }
+  .harita .halka { fill: var(--vurgu); transform-box: fill-box; transform-origin: center; animation: halka 2.4s ease-out infinite; }
+  @keyframes halka { from { transform: scale(0.6); opacity: 0.45; } to { transform: scale(2.6); opacity: 0; } }
+  .harita .etiket { font: 600 9px var(--yazi-tipi); fill: #3a3a3c; }
+  .harita .etiket.yol { font-size: 8.5px; letter-spacing: 0.08em; fill: #6b6458; }
+  .harita .not { position: absolute; z-index: 2; right: 10px; bottom: 10px; padding: 4px 8px; border-radius: 7px; font-size: 11px; font-weight: 600; color: var(--yazi2); background: rgba(255, 255, 255, 0.85); }
+  /* Gerçek harita (Leaflet): kurulunca .harita "gercek" sınıfı alır, çizim gizlenir.
+     Bina koyu daire ve dalga halkasıyla, yerler renkli dairelerle gösterilir; kaydırdıkça sıradaki yer büyür, adı görünür
+     ve binadan ona kesik çizgi çekilir. Telefonda harita iki parmakla gezilir (tek parmak sayfayı kaydırır). */
+  #gercek-harita { position: absolute; inset: 0; z-index: 1; display: none; background: #ecebe6; font-family: inherit; }
+  .harita.gercek #gercek-harita { display: block; }
+  .harita.gercek > svg { display: none; }
+  .harita .not { z-index: 1000; left: 10px; right: auto; bottom: 30px; }
+  .harita-buyut { position: absolute; z-index: 1000; right: 10px; bottom: 30px; display: none; align-items: center; gap: 7px; height: 38px; padding: 0 13px 0 11px; border-radius: 12px; font-size: 13.5px; font-weight: 700; color: #fff; background: rgba(29, 29, 31, 0.88); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3); }
+  .harita.gercek .harita-buyut { display: inline-flex; }
+  .harita-buyut svg { width: 18px; height: 18px; stroke-width: 2.2; }
+  /* Tam ekran harita: sayfanın üstüne açılır, sayfa arkada kaymaz; telefonda tek parmakla gezilir. */
+  .harita.tam-ekran { position: fixed; inset: 0; z-index: 3000; border-radius: 0; }
+  /* Yapışkan kutu kendi katmanını açtığı için tam ekranda onu en üste alırız; üst çubuk ve ilerleme çizgisi gizlenir. */
+  html.harita-tam #konum .yapiskan { z-index: 3000; }
+  html.harita-tam .ust-cubuk, html.harita-tam .ilerleme { display: none; }
+  .harita.tam-ekran .harita-buyut { top: calc(10px + env(safe-area-inset-top)); bottom: auto; right: auto; left: 50%; transform: translateX(-50%); }
+  .harita.tam-ekran .harita-secim { top: calc(56px + env(safe-area-inset-top)); }
+  .harita.tam-ekran .leaflet-top.leaflet-left { top: calc(46px + env(safe-area-inset-top)); }
+  .harita.tam-ekran .not { display: none; }
+  .harita-ipucu { position: absolute; z-index: 1001; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 10px 14px; border-radius: 12px; font-size: 14px; font-weight: 700; color: #fff; background: rgba(29, 29, 31, 0.85); pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+  .harita-ipucu.gorunur { opacity: 1; }
+  .harita-secim { position: absolute; z-index: 1000; top: 10px; right: 10px; display: none; padding: 3px; border-radius: 12px; background: rgba(255, 255, 255, 0.92); box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18); }
+  .harita.gercek .harita-secim { display: flex; }
+  .harita-secim button { height: 30px; padding: 0 12px; border-radius: 9px; font-size: 13px; font-weight: 700; color: var(--yazi); }
+  .harita-secim button.etkin { color: #fff; background: var(--yazi); }
+  .harita .leaflet-control-attribution { font-size: 10px; }
+  .harita .leaflet-control-zoom a { color: var(--yazi); }
+  .gh-bina-ic { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; color: #fff; background: #1d1d1f; border: 3px solid #fff; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); }
+  .gh-bina-ic svg { width: 22px; height: 22px; }
+  .gh-halka { position: absolute; inset: -12px; border-radius: 50%; background: rgba(29, 29, 31, 0.28); animation: ghHalka 2.4s ease-out infinite; }
+  @keyframes ghHalka { from { transform: scale(0.55); opacity: 0.7; } to { transform: scale(1.7); opacity: 0; } }
+  .gh-bina b, .gh-yer b { position: absolute; left: 50%; top: calc(100% + 7px); transform: translateX(-50%); white-space: nowrap; padding: 4px 9px; border-radius: 9px; font-size: 12.5px; font-weight: 700; color: #1d1d1f; background: #fff; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2); }
+  .gh-yer span { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--r); border: 2px solid #fff; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28); transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .gh-yer span svg { width: 16px; height: 16px; stroke-width: 2.2; }
+  .gh-yer b { display: none; }
+  .gh-yer.etkin { z-index: 900 !important; }
+  .gh-yer.etkin span { transform: scale(1.35); }
+  .gh-yer.etkin b { display: block; top: calc(100% + 12px); }
+  .gh-baglanti { animation: hatAk 0.9s linear infinite; filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.85)); }
+  .harita-acik { display: flex; flex-wrap: wrap; gap: 2px; }
+  .harita-acik span { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px 0 7px; border-radius: 999px; font-size: 13px; font-weight: 600; transition: background 0.3s, box-shadow 0.3s; }
+  .harita-acik span.etkin { background: var(--zemin); }
+  .harita-acik i { width: 10px; height: 10px; border-radius: 5px; background: var(--r); }
+  .konum-adres { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 18px; background: var(--zemin); }
+  .konum-adres > i { width: 40px; height: 40px; border-radius: 13px; flex: none; display: grid; place-items: center; color: #fff; background: var(--yazi); }
+  .konum-adres > i svg { width: 21px; height: 21px; }
+  .konum-adres b { display: block; font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em; }
+  .konum-adres span { display: block; margin-top: 2px; font-size: 14px; line-height: 1.4; color: var(--yazi2); }
+  .adres-dugmeler { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px; }
+  .adres-dugmeler a, .adres-dugmeler button { height: 48px; border-radius: 980px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15.5px; font-weight: 700; transition: transform 0.2s, background 0.3s; }
+  .adres-dugmeler a:active, .adres-dugmeler button:active { transform: scale(0.97); }
+  .adres-dugmeler svg { width: 19px; height: 19px; }
+  .adres-dugmeler .yol { color: #fff; font-weight: 500; background: var(--turuncu); }
+  .adres-dugmeler .kopyala { color: var(--turuncu); font-weight: 500; background: var(--zemin); }
+  .adres-dugmeler .kopyala.tamam { color: #fff; background: #1f9d55; box-shadow: none; }
+  .arabayla h4 { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--vurgu); }
+  .arabayla h4 svg { width: 18px; height: 18px; }
+  .arabayla-liste { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 7px; }
+  .arabayla-liste div { min-width: 0; padding: 10px 12px; border-radius: 16px; background: var(--zemin); }
+  .arabayla-liste b { display: block; font-size: 18px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .arabayla-liste span { display: block; margin-top: 1px; font-size: 12.5px; line-height: 1.3; color: var(--yazi2); }
+  @media (min-width: 900px) {
+    #konum .ic { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); grid-template-rows: auto auto auto auto auto; column-gap: 48px; row-gap: 16px; align-content: center; }
+    #konum .ic > * { grid-column: 1; }
+    /* Geniş ekranda harita kare durur (çizim 300 x 300). */
+    #konum .harita { grid-column: 2; grid-row: 1 / -1; align-self: center; justify-self: center; width: min(100%, calc(var(--ekran) - 140px)); aspect-ratio: 1; }
+  }
+
+  /* ---------- 10. Misafirlerimiz ne diyor (antrasit) ----------
+     Google puanı ve yorum dağılımı (çubuklar görününce dolar); yorumlarda en sık geçenler kendi cümlelerimizle özetlendi. */
+  /* Antrasit zemin, şampanya rengi vurgu, altın yıldızlar. */
+  #yorumlar { height: 260vh; background: #000; color: #fff; }
+  #yorumlar .bas { text-align: center; }
+  #yorumlar .ust-yazi { color: var(--sampanya); }
+  #yorumlar .baslik em { color: var(--sampanya); }
+  .puan { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; margin-top: 20px; padding: 18px 20px; border-radius: 24px; background: #1d1d1f; }
+  .puan .buyuk b { display: block; font-size: 54px; font-weight: 800; letter-spacing: -0.05em; line-height: 0.9; font-variant-numeric: tabular-nums; }
+  .puan .buyuk .yildizlar { margin-top: 6px; color: #f5c451; font-size: 15px; letter-spacing: 2px; }
+  .puan .buyuk small { display: block; margin-top: 4px; font-size: 13px; color: #dfe2e6; }
+  .dagilim { display: grid; gap: 6px; }
+  .dagilim div { display: grid; grid-template-columns: 14px 1fr 26px; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #dfe2e6; }
+  .dagilim i { height: 7px; border-radius: 4px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+  .dagilim i b { display: block; height: 100%; width: 0; border-radius: 4px; background: #f5c451; }
+  .dagilim i b { width: calc(var(--w) * var(--dolu, 0)); }
+  .dagilim span { text-align: right; font-variant-numeric: tabular-nums; }
+  /* Övgüler: tek büyük kart; kaydırdıkça altı konu sırayla gelir, alttaki noktalar hangisinde olunduğunu gösterir. */
+  .ovgu-alan { margin-top: 12px; }
+  .ovgu-kartlar { position: relative; height: 178px; }
+  .ovgu { position: absolute; inset: 0; padding: 20px; border-radius: 24px; background: #1d1d1f; opacity: 0; transform: translateY(20px) scale(0.98); transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .ovgu.etkin { opacity: 1; transform: none; }
+  .ovgu i { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; color: var(--antrasit); background: var(--sampanya); }
+  .ovgu i svg { width: 24px; height: 24px; }
+  .ovgu b { display: block; margin-top: 12px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
+  .ovgu span { display: block; margin-top: 6px; font-size: 15.5px; line-height: 1.45; color: #e4e6ea; }
+  .ovgu-noktalar { display: flex; justify-content: center; gap: 7px; margin-top: 12px; }
+  .ovgu-noktalar i { width: 7px; height: 7px; border-radius: 4px; background: rgba(255, 255, 255, 0.28); transition: width 0.35s, background 0.35s; }
+  .ovgu-noktalar i.etkin { width: 22px; background: var(--sampanya); }
+  /* Misafir yorumu kartı (Lotus): büyük tırnak, misafirin kendi cümleleri, altında adı. */
+  .ovgu-kartlar.alintilar { height: 292px; }
+  .ovgu.alinti { display: flex; flex-direction: column; padding: 24px 22px 20px; }
+  .ovgu.alinti .tirnak { height: 30px; font-family: Georgia, serif; font-style: normal; font-size: 64px; line-height: 0.75; color: var(--sampanya); }
+  .ovgu.alinti p { margin-top: 8px; font-family: Georgia, serif; font-style: italic; font-size: 19px; line-height: 1.45; color: #fff; }
+  .ovgu.alinti b { margin-top: auto; padding-top: 12px; font-size: 15px; font-weight: 700; letter-spacing: 0; color: var(--sampanya); }
+  .yorum-not { margin-top: 16px; text-align: center; font-size: 14px; line-height: 1.4; color: #dfe2e6; }
+  @media (min-width: 900px) { .ovgu-kartlar.alintilar { max-width: 640px; height: 290px; margin: 0 auto; } .ovgu.alinti { padding: 30px 30px 26px; } .ovgu.alinti p { font-size: 21px; } }
+  #yorumlar .kaynak { color: #dfe2e6; }
+  /* Video bölümü (Paradise): siyah zeminde 16:9 video; ekrana girince sessiz oynar, çıkınca durur. */
+  #video { min-height: 100svh; display: grid; align-items: center; background: #000; color: #fff; }
+  #video .ic { width: min(1000px, 100%); margin: 0 auto; padding: calc(70px + env(safe-area-inset-top)) 22px 40px; text-align: center; }
+  #video .ust-yazi { color: var(--sampanya); }
+  #video .baslik em { color: var(--sampanya); }
+  .video-kutu { position: relative; margin-top: 22px; border-radius: 26px; overflow: hidden; aspect-ratio: 16 / 9; background: #111; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); }
+  .video-kutu video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  #video .not { margin-top: 14px; font-size: 14px; color: #dfe2e6; }
+  /* Akademi servisi: otobüs ve tramvay bölümünde başlığın altında ayrıntılı kutu. */
+  .servis-kutu { margin-top: 14px; padding: 13px 15px; border-radius: 18px; text-align: left; background: #fff; box-shadow: inset 0 0 0 1.5px rgba(232, 93, 4, 0.45), 0 8px 24px rgba(0, 0, 0, 0.06); }
+  .servis-kutu .servis-rozet { padding: 4px 10px 4px 7px; font-size: 12px; }
+  .servis-kutu b { display: block; margin-top: 8px; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; color: var(--yazi); }
+  .servis-kutu p { margin-top: 4px; font-size: 14px; line-height: 1.45; color: var(--yazi2); }
+  .servis-kutu p strong { color: var(--turuncu-koyu); }
+  /* Google puanı: başlığın altında tek satır */
+  .puan-satir { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; font-size: 15px; color: #dfe2e6; }
+  .puan-satir b { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; color: #fff; }
+  .puan-satir .yildizlar { color: #f5c451; letter-spacing: 2px; }
+  .tum-yorumlar { display: flex; width: fit-content; align-items: center; gap: 6px; margin: 18px auto 0; font-size: 17px; font-weight: 500; color: var(--turuncu-acik); }
+  .tum-yorumlar svg { width: 17px; height: 17px; }
+
+  /* ---------- 10. Kiralama ve fiyat (yapışkan) ----------
+     Antrasit fiyat kartı (şampanya ışıltı, köşede silik ₺ süsü); aidat ve faturalar kartın içinde.
+     Altında kısa/uzun dönem kartları ve günlük kiralama notu. Geniş ekranda kart sağda, yazılar solda. */
+  #kiralama { height: 240vh; background: var(--zemin); }
+  @media (max-width: 899px) { #kiralama .bas { text-align: center; } }
+  .fiyat-kart { position: relative; overflow: hidden; margin-top: 22px; padding: 22px 20px 6px; border-radius: 30px; color: #fff; background: radial-gradient(80% 60% at 100% 0%, rgba(255, 140, 46, 0.16), transparent 60%), linear-gradient(160deg, #2c2c2e, #1d1d1f 55%, #000); }
+  /* Kaydırdıkça kartın üzerinden soldan sağa ışık geçer. */
+  .fiyat-kart::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.09) 48%, transparent 60%); transform: translateX(calc(-100% + var(--p, 0) * 200%)); pointer-events: none; }
+  .fk-filigran { display: none; }
+  .fk-ust { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .fk-ust small { font-size: 12.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--sampanya); }
+  .fk-etiket { padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: #fff; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); }
+  .fiyat-kart .tutar { position: relative; display: flex; align-items: baseline; gap: 8px; margin-top: 12px; }
+  .fiyat-kart .tutar b { font-size: clamp(54px, 15vw, 86px); font-weight: 800; letter-spacing: -0.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .fiyat-kart .tutar span { font-size: 19px; font-weight: 600; color: #fff; }
+  .fk-giderler { position: relative; margin-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+  .fk-gider { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; font-size: 15.5px; color: #fff; }
+  .fk-gider + .fk-gider { border-top: 1px solid rgba(255, 255, 255, 0.08); }
+  .fk-gider small { display: block; margin-top: 2px; font-size: 13px; color: #d5d8dd; }
+  .fk-gider b { flex: none; font-weight: 800; color: var(--sampanya); text-align: right; }
+  .donemler { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .donem { display: flex; align-items: center; gap: 11px; padding: 14px 12px; border-radius: 20px; background: #fff; }
+  .donem i { width: 38px; height: 38px; border-radius: 12px; flex: none; display: grid; place-items: center; color: #fff; background: var(--yazi); }
+  .donem i svg { width: 20px; height: 20px; }
+  .donem small { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--yazi2); }
+  .donem b { display: block; margin-top: 2px; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+  .gunluk-not { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; font-size: 14px; font-weight: 600; color: var(--yazi2); }
+  .gunluk-not svg { width: 18px; height: 18px; flex: none; color: #b26a00; }
+  @media (min-width: 900px) {
+    #kiralama .ic { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); grid-template-rows: auto auto auto; column-gap: 64px; align-content: center; }
+    #kiralama .ic > * { grid-column: 1; }
+    #kiralama .fiyat-kart { grid-column: 2; grid-row: 1 / span 3; align-self: center; margin-top: 0; padding: 32px 32px 10px; }
+    .donemler { margin-top: 28px; }
+  }
+
+  /* ---------- 12. Süreç (açık, düz bölüm) ----------
+     Dikey zaman çizgisi; kaydırdıkça çizgi dolar, adımların numarası sırayla yanar. */
+  .adimlar { position: relative; margin-top: 22px; padding-left: 4px; }
+  .adimlar .ray { position: absolute; left: 21px; top: 20px; bottom: 20px; width: 2px; background: #dcdce1; border-radius: 1px; }
+  .adimlar .ray b { display: block; width: 100%; height: 0; background: var(--vurgu); border-radius: 1px; }
+  #surec { height: 240vh; background: #fff; }
+  #surec .bas { text-align: center; }
+  #surec .adimlar { max-width: 560px; margin-left: auto; margin-right: auto; }
+  .adim { position: relative; display: grid; grid-template-columns: 36px 1fr; gap: 16px; padding: 8px 0 14px; }
+  .adim .no { position: relative; z-index: 1; width: 36px; height: 36px; border-radius: 18px; display: grid; place-items: center; font-size: 15px; font-weight: 800; color: var(--yazi2); background: #fff; box-shadow: inset 0 0 0 2px #dcdce1; transition: background 0.4s, color 0.4s, box-shadow 0.4s; }
+  .adim.yandi .no { color: #fff; background: var(--yazi); box-shadow: 0 0 0 6px rgba(29, 29, 31, 0.08); }
+  /* Sıradaki adım beyaz kart olarak öne çıkar. */
+  .adim > div { padding: 0 12px 4px; margin: -4px 0 0 -12px; border-radius: 18px; transition: background 0.4s, box-shadow 0.4s, transform 0.4s; }
+  .adim.simdi > div { background: var(--zemin); transform: translateX(4px); }
+  .adim b { display: block; padding-top: 8px; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+  .adim span { display: block; margin-top: 4px; font-size: 15.5px; line-height: 1.45; color: var(--yazi2); }
+
+  /* ---------- 12. Kapanış ve iletişim (açık gri, Apple tarzı ortalı) ----------
+     Sade düzen: turuncu Ev Dünyası işareti, büyük başlık, turuncu "Ara" ve yeşil "WhatsApp" hapları, altında iki numara
+     satırı (cep ve sabit, dokununca arar), ince çizginin altında ofis adresi ve "Ofise yol tarifi" bağlantısı. Zemin sıcak beyaz; arkada dönen hafif turuncu ışık. */
+  #iletisim { height: 200vh; text-align: center; color: var(--yazi); background: linear-gradient(180deg, #fff6ee 0%, #fffaf6 60%, #fff 100%); }
+  .marka { display: inline-flex; align-items: center; gap: 9px; margin-bottom: 16px; font-size: 19px; font-weight: 700; letter-spacing: -0.01em; color: var(--turuncu); }
+  .marka-simge { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; color: #fff; background: var(--turuncu); }
+  .marka-simge svg { width: 20px; height: 20px; stroke-width: 2; }
+  #iletisim .isik { position: absolute; inset: -30%; background: radial-gradient(30% 30% at 30% 30%, rgba(255, 140, 46, 0.2), transparent 70%), radial-gradient(25% 25% at 70% 70%, rgba(232, 93, 4, 0.12), transparent 70%); filter: blur(30px); transform: rotate(calc(var(--p, 0) * 40deg)) scale(calc(1 + var(--p, 0) * 0.15)); }
+  #iletisim .yapiskan { display: grid; place-items: center; padding: 80px 22px max(40px, env(safe-area-inset-bottom)); }
+  #iletisim .ic { position: relative; width: min(560px, 100%); }
+  #iletisim h2 { font-size: clamp(42px, 11vw, 66px); font-weight: 800; letter-spacing: -0.05em; line-height: 1; transform: scale(calc(1.12 - var(--p, 0) * 0.12)); }
+  #iletisim h2 em { display: block; margin-top: 6px; font-family: Georgia, serif; font-style: italic; font-weight: 400; font-size: 0.62em; letter-spacing: -0.02em; }
+  .dugmeler { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 26px; }
+  .dugme { height: 52px; border-radius: 980px; display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 17px; font-weight: 500; transition: transform 0.2s, background 0.2s; }
+  .dugme:active { transform: scale(0.97); }
+  .dugme svg { width: 22px; height: 22px; }
+  .dugme.ara { color: #fff; background: var(--turuncu); }
+  .dugme.ara:hover { background: var(--turuncu-koyu); }
+  .dugme.wp { color: #fff; background: #1f9d55; }
+  /* Numaralar: düğmelerin altında iki kısa satır (dokununca arar). */
+  .numaralar { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; margin-top: 16px; font-size: 16px; color: var(--yazi2); }
+  .numaralar b { font-weight: 600; color: var(--yazi); font-variant-numeric: tabular-nums; }
+  /* Ofis adresi: ince çizgiyle ayrılmış sade blok; altında turuncu "Ofise yol tarifi ›" bağlantısı. */
+  .ofis { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--cizgi); }
+  .ofis small { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--turuncu); }
+  .ofis span { display: block; margin-top: 4px; font-size: 17px; line-height: 1.4; color: var(--yazi); }
+  .ofis a { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 17px; font-weight: 500; color: var(--turuncu); }
+  .ofis a svg { width: 16px; height: 16px; stroke-width: 2.2; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Simgeler: fotoğraf yer tutucularında, listelerde ve haritada kullanılır. -->
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+  <symbol id="s-koltuk" viewBox="0 0 24 24"><path d="M4 11V8a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v3" /><path d="M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v5H2z" /><path d="M5 18v2M19 18v2" /></symbol>
+  <symbol id="s-mutfak" viewBox="0 0 24 24"><path d="M4 10h16v3a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6z" /><path d="M2 10h20M9 6c0-1 1-1.5 1-2.5M13 6c0-1 1-1.5 1-2.5" /></symbol>
+  <symbol id="s-yatak" viewBox="0 0 24 24"><path d="M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6" /><circle cx="7" cy="11" r="2" /></symbol>
+  <symbol id="s-banyo" viewBox="0 0 24 24"><path d="M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z" /><path d="M6 12V5a2 2 0 0 1 3.5-1.3M7 19l-1 2M17 19l1 2" /></symbol>
+  <symbol id="s-bina" viewBox="0 0 24 24"><path d="M4 21V5l8-3 8 3v16" /><path d="M9 21v-4h6v4M8 8h2M14 8h2M8 12h2M14 12h2" /></symbol>
+  <symbol id="s-tik" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" /></symbol>
+  <symbol id="s-konum" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z" /><circle cx="12" cy="9" r="2.5" /></symbol>
+  <symbol id="s-tramvay" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="13" rx="3" /><path d="M5 11h14M9 2h6M12 2v3M8 18l-2 3M16 18l2 3" /><circle cx="9" cy="14.5" r="0.8" /><circle cx="15" cy="14.5" r="0.8" /></symbol>
+  <symbol id="s-yuru" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2" /><path d="m9 21 2.5-6.5L14 17v4M10 9l-2 4M10 9l3.5-1 2.5 3.5 2.5 1M11.5 14.5l1-5.5" /></symbol>
+  <symbol id="s-otobus" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="15" rx="3" /><path d="M4 11h16M8 18v3M16 18v3M9 6.5h6" /><circle cx="8" cy="14.5" r="1" /><circle cx="16" cy="14.5" r="1" /></symbol>
+  <symbol id="s-araba" viewBox="0 0 24 24"><path d="M5 17h14v-5l-2-5H7l-2 5z" /><path d="M3 12h18M7 17v2M17 17v2" /><circle cx="8" cy="14.5" r="0.8" /><circle cx="16" cy="14.5" r="0.8" /></symbol>
+  <symbol id="s-ucak" viewBox="0 0 24 24"><path d="M10 14 3 12v-2l7 1V5a2 2 0 0 1 4 0v6l7-1v2l-7 2v4l2 2v1l-4-1-4 1v-1l2-2z" /></symbol>
+  <symbol id="s-market" viewBox="0 0 24 24"><path d="M3 4h2l2 11h11l2-8H6.5" /><circle cx="9" cy="19.5" r="1.5" /><circle cx="17" cy="19.5" r="1.5" /></symbol>
+  <symbol id="s-arti" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" /><path d="M12 8v8M8 12h8" /></symbol>
+  <symbol id="s-agac" viewBox="0 0 24 24"><path d="M12 21v-6M7 15h10a4 4 0 0 0 .5-8A5.5 5.5 0 0 0 6.6 8 3.5 3.5 0 0 0 7 15z" /></symbol>
+  <symbol id="s-kahve" viewBox="0 0 24 24"><path d="M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z" /><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 2.5c0 1 1 1.5 1 2.5M12 2.5c0 1 1 1.5 1 2.5" /></symbol>
+  <symbol id="s-banka" viewBox="0 0 24 24"><path d="m3 9 9-5 9 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18" /></symbol>
+  <symbol id="s-okul" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5z" /><path d="M6 11v5c2 2 10 2 12 0v-5M22 9v6" /></symbol>
+  <symbol id="s-sehir" viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l4-3v15M9 21V4h6v17M15 21V10h4v11" /></symbol>
+  <symbol id="s-yildiz" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" /></symbol>
+  <symbol id="s-temiz" viewBox="0 0 24 24"><path d="m12 3 1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6zM18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" /></symbol>
+  <symbol id="s-el" viewBox="0 0 24 24"><path d="M12 21s-8-4.6-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.4-8 11-8 11z" /></symbol>
+  <symbol id="s-takvim" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></symbol>
+  <symbol id="s-kalkan" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z" /><path d="m9 12 2 2 4-4" /></symbol>
+  <symbol id="s-bilgi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></symbol>
+  <symbol id="s-telefon" viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z" /></symbol>
+  <symbol id="s-mesaj" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1-4.1A8 8 0 1 1 20 12z" /></symbol>
+  <symbol id="s-yon" viewBox="0 0 24 24"><path d="m3 11 18-8-8 18-2-8z" /></symbol>
+  <symbol id="s-kopya" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></symbol>
+  <symbol id="s-parasut" viewBox="0 0 24 24"><path d="M3 11a9 8 0 0 1 18 0z" /><path d="M3 11l9 10M21 11l-9 10M9 11l3 10M15 11l-3 10" /></symbol>
+  <symbol id="s-buyut" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></symbol>
+  <symbol id="s-kapat" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></symbol>
+  <symbol id="s-ileri" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></symbol>
+  <symbol id="s-ok" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></symbol>
+  <symbol id="s-fabrika" viewBox="0 0 24 24"><path d="M3 21V10l6 4v-4l6 4V5h4v16z" /><path d="M7 17h2M12 17h2" /></symbol>
+  <symbol id="s-rutbe" viewBox="0 0 24 24"><path d="m5 9 7-4 7 4M5 14l7-4 7 4M5 19l7-4 7 4" /></symbol>
+</svg>
+
+<div class="ilerleme" id="ilerleme"></div>
+
+<!-- Üst çubuk: kapaktan sonra belirir. -->
+<header class="ust-cubuk" id="ust-cubuk">
+  <span class="ad"><b>Ev Dünyası</b> <span>Paradise</span></span>
+  <nav class="kisa"><a href="#konum" data-kay>Konum</a><a class="ana" href="tel:+905425233947"><svg class="i"><use href="#s-telefon" /></svg>Ara</a></nav>
+</header>
+
+<!-- 1 ─ Kapak (sinematik, koyu): bina tam ekranda; en üstte ince çizgiler arasında "EV DÜNYASI", altta ince turuncu çizgi,
+     tırnaklı yazıyla slogan, kısa bilgi ve çerçeveli düğme. Kaydırdıkça fotoğraf uzaklaşır ve kararır, yazılar yukarı kayıp söner.
+     Bilgiler kullanıcıdan (21.12.2026): daireler balkonlu (vurgulanacak), geniş; 1+1 (40 m²) ve 2+1 (60 m²). -->
+<section class="sahne koyu" id="kapak">
+  <div class="yapiskan">
+    <div class="kapak-foto">
+      <!-- Telefonda (dar ekran) dikey kapak: binanın köşesi büyük, üstte gökyüzü, altı koyuya geçer. -->
+      <picture>
+        <source media="(max-width: 700px)" srcset="gorseller/kapak-dikey.jpg" />
+        <img class="foto" id="kapak-foto" src="gorseller/kapak.jpg" alt="Ev Dünyası Paradise binası" fetchpriority="high" />
+      </picture>
+    </div>
+    <div class="karart" id="kapak-karart"></div>
+    <div class="kapak-ust"><span class="marka-satir">Ev Dünyası</span><span class="marka-alt">Paradise · Talas</span></div>
+    <div class="yazi" id="kapak-yazi">
+      <div class="cizgi"></div>
+      <h1 class="slogan">Sabah kahveniz<br /><i>balkonunuzda.</i></h1>
+      <p class="alt">Balkonlu 1+1 ve 2+1 · Talas</p>
+      <a class="cta" href="#gezinti" data-kay>Daireyi keşfedin</a>
+    </div>
+  </div>
+</section>
+
+<!-- 2 ─ Daire özeti (yapışkan): başlık ekranda kalır; kaydırdıkça 1+1, 2+1 ve Google puanı sırayla gelir.
+     1+1 40 m², 2+1 60 m², balkonlu ve geniş: kullanıcıdan; puan Google Haritalar'dan (21.12.2026). -->
+<section class="sahne" id="neden" data-adimlar="4">
+  <div class="yapiskan tam">
+    <div class="ic">
+      <h2>Her dairede<br /><em>bir balkon.</em></h2>
+      <p class="aciklama">Geniş, ferah ve eşyalı. Mobilyası, beyaz eşyası ve televizyonuyla hazır.</p>
+      <div class="ozet">
+        <div data-adim="1"><b>1+1</b><small>40 m² · balkonlu</small></div>
+        <div data-adim="2"><b>2+1</b><small>60 m² · balkonlu</small></div>
+        <div data-adim="3"><b>4,5 <i class="yildiz">★</i></b><small>Google'da 154 yorum</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 ─ Oda oda gezinti. Fotoğraflar YANA kaydırılarak değişir (ok düğmeleri ve alttaki çizgiler de çalışır);
+     fotoğrafla birlikte oda adı ve o odadaki eşyalar değişir. Eşyalar fotoğraflarda görünenlerden yazıldı.
+     Fotoğraflarda TV ekranındaki logo koyu ekranla örtüldü; logolu havlu görünen kareler kullanılmadı. -->
+<section class="sahne gezinti" id="gezinti">
+  <div class="yapiskan">
+    <div class="gz-ust"><span class="ad">Daireyi gezin</span><span class="sayac">1 / 10</span></div>
+    <!-- object-position: telefonda dikey kırpılırken fotoğrafın önemli yeri ortada kalsın. -->
+    <div class="gz-foto">
+      <div class="gz-serit" id="gz-serit">
+      <div class="kat"><img class="foto" src="gorseller/salon-1.jpg" alt="Salon" style="object-position: 45% 50%" /></div>
+      <div class="kat"><img class="foto" src="gorseller/salon-4.jpg" alt="Salon ve balkon" style="object-position: 45% 50%" loading="lazy" /></div>
+      <div class="kat"><img class="foto" src="gorseller/salon-2.jpg" alt="Salon ve yatak odası" style="object-position: 55% 50%" loading="lazy" /></div>
+      <div class="kat"><img class="foto" src="gorseller/salon-3.jpg" alt="Salon" style="object-position: 55% 50%" loading="lazy" /></div>
+      <div class="kat"><img class="foto" src="gorseller/salon-5.jpg" alt="Salon" style="object-position: 50% 50%" loading="lazy" /></div>
+      <div class="kat"><img class="foto" src="gorseller/mutfak.jpg" alt="Mutfak" style="object-position: 40% 50%" loading="lazy" /></div>
+      <div class="kat"><img class="foto" src="gorseller/yatak-1.jpg" alt="Yatak odası" style="object-position: 45% 50%" loading="lazy" /></div>
+      <div class="kat"><img class="foto" src="gorseller/yatak-2.jpg" alt="Yatak odası" style="object-position: 55% 50%" loading="lazy" /></div>
+      <div class="kat"><img class="foto" src="gorseller/yatak-3.jpg" alt="Yatak odası" style="object-position: 50% 50%" loading="lazy" /></div>
+      <div class="kat"><img class="foto" src="gorseller/banyo.jpg" alt="Banyo" style="object-position: 45% 50%" loading="lazy" /></div>
+      </div>
+      <span class="oda-cip">Salon</span>
+      <span class="yan-ipucu" id="gz-ipucu">Yana kaydırın <svg class="i"><use href="#s-ileri" /></svg></span>
+      <button type="button" class="yan-ok geri" aria-label="Önceki fotoğraf"><svg class="i"><use href="#s-ileri" /></svg></button>
+      <button type="button" class="yan-ok ileri" aria-label="Sonraki fotoğraf"><svg class="i"><use href="#s-ileri" /></svg></button>
+    </div>
+    <div class="gz-metin">
+      <div class="gz-m"><h3>Salon</h3><ul><li><svg class="i"><use href="#s-tik" /></svg>Kadife kanepe</li><li><svg class="i"><use href="#s-tik" /></svg>Berjer</li><li><svg class="i"><use href="#s-tik" /></svg>Orta sehpa</li><li><svg class="i"><use href="#s-tik" /></svg>Amerikan mutfak</li></ul></div>
+      <div class="gz-m"><h3>Salon ve balkon</h3><ul><li><svg class="i"><use href="#s-tik" /></svg>Balkon kapısı</li><li><svg class="i"><use href="#s-tik" /></svg>Fon perde ve tül</li><li><svg class="i"><use href="#s-tik" /></svg>Televizyon</li></ul></div>
+      <div class="gz-m"><h3>Salon ve yatak odası</h3><ul><li><svg class="i"><use href="#s-tik" /></svg>Televizyon</li><li><svg class="i"><use href="#s-tik" /></svg>Sürgülü kapı</li><li><svg class="i"><use href="#s-tik" /></svg>İki tek yatak</li></ul></div>
+      <div class="gz-m"><h3>Salon</h3><ul><li><svg class="i"><use href="#s-tik" /></svg>Kanepe</li><li><svg class="i"><use href="#s-tik" /></svg>TV ünitesi</li><li><svg class="i"><use href="#s-tik" /></svg>Duvar tablosu</li></ul></div>
+      <div class="gz-m"><h3>Salon</h3><ul><li><svg class="i"><use href="#s-tik" /></svg>Kanepe</li><li><svg class="i"><use href="#s-tik" /></svg>Berjer</li><li><svg class="i"><use href="#s-tik" /></svg>Halı</li></ul></div>
+      <div class="gz-m"><h3>Mutfak</h3><ul><li><svg class="i"><use href="#s-tik" /></svg>Ocak ve davlumbaz</li><li><svg class="i"><use href="#s-tik" /></svg>Buzdolabı</li><li><svg class="i"><use href="#s-tik" /></svg>Çamaşır makinesi</li></ul></div>
+      <div class="gz-m"><h3>Yatak odası</h3><ul><li><svg class="i"><use href="#s-tik" /></svg>Yatak</li><li><svg class="i"><use href="#s-tik" /></svg>Gardırop</li><li><svg class="i"><use href="#s-tik" /></svg>Komodin</li></ul></div>
+      <div class="gz-m"><h3>Yatak odası</h3><ul><li><svg class="i"><use href="#s-tik" /></svg>İki tek yatak</li><li><svg class="i"><use href="#s-tik" /></svg>Berjer</li><li><svg class="i"><use href="#s-tik" /></svg>Gardırop</li></ul></div>
+      <div class="gz-m"><h3>Yatak odası</h3><ul><li><svg class="i"><use href="#s-tik" /></svg>Tek kişilik yatak</li><li><svg class="i"><use href="#s-tik" /></svg>Komodin</li><li><svg class="i"><use href="#s-tik" /></svg>Perde ve tül</li></ul></div>
+      <div class="gz-m"><h3>Banyo</h3><ul><li><svg class="i"><use href="#s-tik" /></svg>Duşakabin</li><li><svg class="i"><use href="#s-tik" /></svg>Asma klozet</li><li><svg class="i"><use href="#s-tik" /></svg>Dolaplı lavabo</li><li><svg class="i"><use href="#s-tik" /></svg>Aynalı dolap</li></ul></div>
+    </div>
+    <div class="gz-cubuk"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+  </div>
+</section>
+
+<!-- 4 ─ Bina fotoğrafları. Şerit YANA kaydırılır; ortadaki kart büyür. -->
+<section class="sahne" id="galeri">
+  <div class="yapiskan">
+    <div class="bas"><div class="ust-yazi">Bina</div><h2 class="baslik">Aydınlık cephe, <em>geniş balkonlar.</em></h2><p class="aciklama">1+1 · 40 m² ve 2+1 · 60 m²</p></div>
+    <div class="galeri-kap">
+    <div class="galeri-alan" id="galeri-alan">
+      <div class="galeri-ray" id="galeri-ray">
+        <div class="galeri-kart" style="--r: #e85d04"><img src="gorseller/bina-1.jpg" alt="Paradise binası" style="object-position: 65% 50%" loading="lazy" /><span><i></i>Bina</span></div>
+        <div class="galeri-kart" style="--r: #e85d04"><img src="gorseller/bina-2.jpg" alt="Gün batımında bina" style="object-position: 50% 50%" loading="lazy" /><span><i></i>Gün batımı</span></div>
+        <div class="galeri-kart" style="--r: #e85d04"><img src="gorseller/bina-4.jpg" alt="Ön cephe ve balkonlar" style="object-position: 50% 50%" loading="lazy" /><span><i></i>Balkonlu cephe</span></div>
+        <div class="galeri-kart" style="--r: #e85d04"><img src="gorseller/bina-3.jpg" alt="Binanın havadan görünüşü" style="object-position: 50% 50%" loading="lazy" /><span><i></i>Havadan</span></div>
+        <div class="galeri-kart" style="--r: #e85d04"><img src="gorseller/bina-6.jpg" alt="Ön cephe" style="object-position: 50% 50%" loading="lazy" /><span><i></i>Ön cephe</span></div>
+        <div class="galeri-kart" style="--r: #e85d04"><img src="gorseller/bina-5.jpg" alt="Bina ve çevresi" style="object-position: 50% 50%" loading="lazy" /><span><i></i>Çevre</span></div>
+      </div>
+    </div>
+      <button type="button" class="yan-ok geri" aria-label="Önceki fotoğraf"><svg class="i"><use href="#s-ileri" /></svg></button>
+      <button type="button" class="yan-ok ileri" aria-label="Sonraki fotoğraf"><svg class="i"><use href="#s-ileri" /></svg></button>
+    </div>
+    <p class="not">Eşyaların rengi daireye göre değişebilir.</p>
+  </div>
+</section>
+
+<!-- 4b ─ Tanıtım videosu (kullanıcıdan: "TANITIM VİDEOLAR\paradise.mp4", 24 sn). Telefonda hızlı açılsın diye 4K asıl dosya
+     720p'ye küçültüldü (10,8 MB). Video ekrana girince sessiz oynar, çıkınca durur; ses için videoya dokunulur. -->
+<!-- "sahne" sınıfı yok: kaydırma efekti olan bölümlerin yapışkan alanı (.yapiskan) bu bölümde bulunmaz. -->
+<section class="video-bolum" id="video">
+  <div class="ic">
+    <div class="bas"><div class="ust-yazi">Video</div><h2 class="baslik">Paradise'ı <em>havadan görün.</em></h2></div>
+    <div class="video-kutu">
+      <video id="tanitim-video" src="video/paradise.mp4" poster="gorseller/bina-3.jpg" muted loop playsinline preload="metadata" controls></video>
+    </div>
+    <p class="not">Sesi açmak için videoya dokunun.</p>
+  </div>
+</section>
+
+<!-- 5 ─ Ulaşım 1: yürüyerek. İnsan figürü kaydırdıkça iner ve durakların yanından geçer; sayaç yürüme dakikasını gösterir.
+     Yürüme süreleri Google Haritalar'dan, binanın kapısından (21.12.2026). Kafeler Caddesi: Bahçelievler'deki Mevlana Caddesi
+     bu adla bilinir (kullanıcıdan). Paraşüt alanı Google yorumlarında geçiyor. Duraklar eşit aralıkla dizildi. -->
+<section class="sahne yolculuk" id="yuruyus">
+  <div class="yapiskan">
+    <div class="bas">
+      <div class="ust-yazi">Yürüyerek</div>
+      <h2 class="baslik">Her şey <em>birkaç adımda.</em></h2>
+      <div class="sayac-alani"><b>0</b><span>dk yürüme</span></div>
+    </div>
+    <div class="rota">
+      <div class="ray"><b></b></div>
+      <div class="durak" style="top: 14px" data-dk="0"><i></i><div class="orta"><b>Paradise</b><small>Düvencikuyu Sokak · kapıdan çıkın</small></div><em>0 dk</em></div>
+      <div class="durak" style="top: calc(14px + (100% - 28px) * 0.1111)" data-dk="1"><i></i><div class="orta"><b>Otobüs durağı</b><small>Erhan Caddesi</small></div><em>1 dk</em></div>
+      <div class="durak" style="top: calc(14px + (100% - 28px) * 0.2222)" data-dk="3"><i></i><div class="orta"><b>Market</b><small>Şok Market · Erhan Cd.</small></div><em>3 dk</em></div>
+      <div class="durak" style="top: calc(14px + (100% - 28px) * 0.3333)" data-dk="5"><i></i><div class="orta"><b>Park</b><small>Gazi Yusuf Turgay Parkı</small></div><em>5 dk</em></div>
+      <div class="durak" style="top: calc(14px + (100% - 28px) * 0.4444)" data-dk="10"><i></i><div class="orta"><b>Eczane</b><small>Kayseri Eczanesi · Erhan Cd.</small></div><em>10 dk</em></div>
+      <div class="durak" style="top: calc(14px + (100% - 28px) * 0.5556)" data-dk="13"><i></i><div class="orta"><b>Bankamatik</b><small>Atatürk Bulvarı</small></div><em>13 dk</em></div>
+      <div class="durak" style="top: calc(14px + (100% - 28px) * 0.6667)" data-dk="13"><i></i><div class="orta"><b>Tramvay durağı</b><small>Cemil Baba · Atatürk Bulvarı</small></div><em>13 dk</em></div>
+      <div class="durak" style="top: calc(14px + (100% - 28px) * 0.7778)" data-dk="16"><i></i><div class="orta"><b>Kafeler Caddesi</b><small>Mevlana Caddesi</small></div><em>16 dk</em></div>
+      <div class="durak" style="top: calc(14px + (100% - 28px) * 0.8889)" data-dk="19"><i></i><div class="orta"><b>Sağlık ocağı</b><small>Bahçelievler Aile Sağlığı Merkezi</small></div><em>19 dk</em></div>
+      <div class="durak" style="top: calc(100% - 14px)" data-dk="20"><i></i><div class="orta"><b>Paraşüt iniş alanı</b><small>Şehrin etkinlik alanı</small></div><em>20 dk</em></div>
+      <div class="figur"><svg class="kisi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="3.4" r="2.6" fill="currentColor" stroke="none" /><path d="M12 7v6.6" /><path class="uzuv kol1" d="M12 8.4v5" /><path class="uzuv kol2" d="M12 8.4v5" /><path class="uzuv bacak1" d="M12 13.6v8" /><path class="uzuv bacak2" d="M12 13.6v8" /></svg></div>
+    </div>
+    <p class="not">Yürüme süreleri yaklaşıktır; kişiye göre biraz değişebilir.</p>
+  </div>
+</section>
+
+<!-- 6 ─ Ulaşım 2: otobüs, tramvay ve servisle (yeşil bölüm). Otobüs durağı kapıda (Erhan Caddesi, 1 dk).
+     Öğretmen Akademisi'ne özel servis: Talas'taki tüm binalarda var, 20 dk (kullanıcıdan, 21.12.2026); başlığın altında ayrıntılı kutu.
+     Erciyes Üniversitesi ve Tıp Fakültesi aynı yerde (kullanıcıdan); toplu taşıma süreleri Google Haritalar'dan, kapıdan kapıya (21.12.2026). -->
+<section class="sahne yolculuk" id="tramvayla">
+  <div class="yapiskan">
+    <div class="bas">
+      <div class="ust-yazi">Otobüs, tramvay ve servisle</div>
+      <h2 class="baslik">Durak <em>kapının önünde.</em></h2>
+      <div class="sayac-alani"><b>1</b><span>dk</span></div>
+      <div class="servis-kutu">
+        <span class="servis-rozet"><svg class="i"><use href="#s-otobus" /></svg>Özel servis</span>
+        <b>Öğretmen Akademisi'ne gidiş dönüş</b>
+        <p>Servis binanın önünden alır, akademiye götürür; dönüşte akademiden alıp binanın önüne getirir. <strong>Yol yaklaşık 20 dk.</strong></p>
+      </div>
+    </div>
+    <div class="rota">
+      <div class="ray"><b></b></div>
+      <div class="durak" style="top: 14px" data-dk="1" data-arac="otobus"><i></i><div class="orta"><b>Otobüs durağı</b><small>Erhan Caddesi · kapının önünde</small></div><em>1 dk</em></div>
+      <div class="durak" style="top: calc(14px + (100% - 28px) * 0.2)" data-dk="13" data-arac="tramvay"><i></i><div class="orta"><b>Tramvay durağı</b><small>Cemil Baba · 13 dk yürüme</small></div><em>13 dk</em></div>
+      <div class="durak servisli" style="top: calc(14px + (100% - 28px) * 0.4)" data-dk="20" data-arac="otobus"><i></i><div class="orta"><b>Öğretmen Akademisi</b><small><strong>Özel servis</strong> · gidiş dönüş</small></div><em>20 dk</em></div>
+      <div class="durak" style="top: calc(14px + (100% - 28px) * 0.6)" data-dk="26" data-arac="otobus"><i></i><div class="orta"><b>Erciyes Üniversitesi</b><small>Tıp Fakültesi de burada · toplu taşımayla</small></div><em>26 dk</em></div>
+      <div class="durak" style="top: calc(14px + (100% - 28px) * 0.8)" data-dk="34" data-arac="tramvay"><i></i><div class="orta"><b>Cumhuriyet Meydanı</b><small>Şehir merkezi · toplu taşımayla</small></div><em>34 dk</em></div>
+      <div class="durak" style="top: calc(100% - 14px)" data-dk="38" data-arac="tramvay"><i></i><div class="orta"><b>Forum Kayseri AVM</b><small>Toplu taşımayla</small></div><em>38 dk</em></div>
+      <div class="figur"><svg class="tramvay-ikon" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-otobus" /></svg></div>
+    </div>
+    <p class="not">Süreler kapıdan kapıyadır; otobüs ve tramvay saatine göre değişebilir.</p>
+  </div>
+</section>
+
+<!-- 8 ─ Konum ve yol tarifi (tam ekran): gerçek harita (Leaflet); kurulamazsa ölçekli çizim (1 birim ≈ 6 m, bina 150,150 noktasında),
+     adres, yol tarifi, adresi kopyala ve arabayla süreler. Kaydırdıkça harita noktaları sırayla yanar.
+     Bina ve noktalar Google Haritalar koordinatlarından (21.12.2026). Adres Google kaydından (Düvencikuyu Sk. No:9); mahalle adı yazılmadı
+     (Google "Harman" yazıyor, komşu Elegance Garden için kullanıcı "Bahçelievler" istemişti; kullanıcıya soruldu). -->
+<section class="sahne" id="konum">
+  <div class="yapiskan tam">
+  <div class="ic">
+    <div class="bas"><div class="ust-yazi">Konum · Talas</div><h2 class="baslik">Haritada <em>bir bakışta.</em></h2></div>
+    <div class="harita">
+      <!-- Gerçek, kaydırılabilir harita buraya kurulur (Leaflet). Kurulamazsa alttaki çizim kalır. -->
+      <div id="gercek-harita"></div>
+      <div class="harita-secim"><button type="button" class="etkin" data-katman="uydu">Uydu</button><button type="button" data-katman="harita">Harita</button></div>
+      <!-- Tam ekran: telefonda haritayı tek parmakla rahatça gezmek için; açıkken "Kapat" olur. -->
+      <button type="button" class="harita-buyut" id="harita-buyut"><svg class="i"><use href="#s-buyut" /></svg><span>Haritayı büyüt</span></button>
+      <!-- Çizim 300 x 300; alana sığar (meet), kalan yer dokuyla dolar (overflow: visible). Yollar çizilmedi. -->
+      <svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid meet" style="overflow: visible" aria-hidden="true">
+        <defs><pattern id="doku" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="0.9" fill="#d9d6ce" /></pattern></defs>
+        <rect x="-400" y="-600" width="1100" height="1500" fill="url(#doku)" />
+        <!-- Binadan noktalara giden kesik çizgiler: otobüs durağı, park, tramvay durağı, kafeler caddesi -->
+        <path class="hat" d="M150 150 L196 168" /><path class="hat" d="M150 150 L165 118" /><path class="hat" d="M150 150 L168 62" /><path class="hat" d="M150 150 L20 84" />
+        <g class="nokta"><circle cx="196" cy="168" r="13" fill="#2563eb" /><use href="#s-otobus" x="188" y="160" width="16" height="16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></g>
+        <g class="nokta"><circle cx="165" cy="118" r="13" fill="#0f9d58" /><use href="#s-agac" x="157" y="110" width="16" height="16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></g>
+        <g class="nokta"><circle cx="168" cy="62" r="13" fill="#d14343" /><use href="#s-tramvay" x="160" y="54" width="16" height="16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></g>
+        <g class="nokta"><circle cx="20" cy="84" r="13" fill="#b45309" /><use href="#s-kahve" x="12" y="76" width="16" height="16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></g>
+        <!-- Bina -->
+        <circle class="halka" cx="150" cy="150" r="16" />
+        <circle cx="150" cy="150" r="18" fill="#1d1d1f" stroke="#fff" stroke-width="3" />
+        <use href="#s-bina" x="140" y="140" width="20" height="20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        <text class="etiket" x="150" y="190" text-anchor="middle" style="font-weight: 700; fill: #1d1d1f">Ev Dünyası Paradise</text>
+        <!-- Kuzey ve ölçek (200 m = 33 birim) -->
+        <g transform="translate(246 266)"><path d="M0 8 L5 -6 L10 8 L5 4 Z" fill="#6b6458" /><text class="etiket" x="5" y="20" text-anchor="middle">K</text></g>
+        <g transform="translate(200 276)"><path d="M0 0 H33" stroke="#6b6458" stroke-width="2" /><path d="M0 -4 V4 M33 -4 V4" stroke="#6b6458" stroke-width="1.5" /><text class="etiket" x="16" y="-6" text-anchor="middle">200 m</text></g>
+      </svg>
+      <span class="not">Yaklaşık konumlar</span>
+    </div>
+    <!-- Haritadaki noktaların adları; yanan noktanın adı vurgulanır. Süreler yürüyüş bölümünde. -->
+    <div class="harita-acik"><span style="--r: #2563eb"><i></i>Otobüs</span><span style="--r: #0f9d58"><i></i>Park</span><span style="--r: #d14343"><i></i>Tramvay</span><span style="--r: #b45309"><i></i>Kafeler Cd.</span></div>
+    <div class="konum-adres"><i><svg class="i"><use href="#s-konum" /></svg></i><div><b>Ev Dünyası Paradise</b><span>Düvencikuyu Sokak No:9, 38280 Talas / Kayseri</span></div></div>
+    <div class="adres-dugmeler">
+      <a class="yol" href="https://www.google.com/maps/dir/?api=1&destination=38.6822582%2C35.5549584" target="_blank" rel="noopener"><svg class="i"><use href="#s-yon" /></svg>Yol tarifi al</a>
+      <button class="kopyala" type="button" id="adres-kopyala"><svg class="i"><use href="#s-kopya" /></svg><span>Adresi kopyala</span></button>
+    </div>
+    <!-- Arabayla süreler Google Haritalar'dan (21.12.2026). -->
+    <div class="arabayla">
+      <h4><svg class="i"><use href="#s-araba" /></svg>Arabayla</h4>
+      <div class="arabayla-liste">
+        <div><b>8 dk</b><span>Erciyes Üni. ve Tıp</span></div>
+        <div><b>17 dk</b><span>Cumhuriyet Meydanı</span></div>
+        <div><b>21 dk</b><span>Havalimanı</span></div>
+      </div>
+    </div>
+  </div>
+  </div>
+</section>
+
+<!-- 8b ─ Misafirlerimiz ne diyor (yapışkan, siyah). Yorumlar bu binanın Google Haritalar kaydındaki gerçek yorumlardır (21.12.2026; 4,5 puan, 154 yorum).
+     Yalnız 5 yıldızlı yorumlar alındı, misafirin kendi cümleleriyle. Yapılan düzenleme: yazım düzeltildi; çalışan adları, marka adı
+     ve konu dışı cümleler çıkarıldı; cümle eklenmedi. Adlar ad + soyadın ilk harfi olarak yazıldı.
+     Kaydırdıkça yorumlar tek tek gelir; alttaki noktalar hangisinde olunduğunu gösterir. -->
+<section class="sahne koyu" id="yorumlar">
+  <div class="yapiskan tam">
+    <div class="ic">
+      <div class="bas"><div class="ust-yazi">Misafirlerimiz</div><h2 class="baslik">Kalanlar <em>anlatıyor.</em></h2><p class="puan-satir"><b>4,5</b><span class="yildizlar">★★★★★</span><span>154 Google yorumu</span></p></div>
+      <div class="ovgu-alan">
+        <div class="ovgu-kartlar alintilar">
+          <div class="ovgu alinti"><em class="tirnak">“</em><p>Konum gayet iyi; otobüs ve tramvay durağına yakın, güzel ve sessiz bir yerde. Eşyalar temiz, çalışanlar çok ilgili. Her şeyiyle memnunuz.</p><b>Seda S.</b></div>
+          <div class="ovgu alinti"><em class="tirnak">“</em><p>Odaları aydınlık, camları büyük, hepsinde balkon var ve eşyaları da çok konforlu ve şık.</p><b>Aytül H.</b></div>
+          <div class="ovgu alinti"><em class="tirnak">“</em><p>Daire ve apartman geldiğimde çok temizdi, hâlâ öyle. Apartman da güvenli ve konforlu.</p><b>Dilay A.</b></div>
+          <div class="ovgu alinti"><em class="tirnak">“</em><p>Talas'ın merkezinde; toplu taşımaya, marketlere, eczane, kafe ve restoranlara birkaç dakikalık yürüme mesafesinde, trafik gürültüsünden uzak, huzur içinde kalabileceğiniz bir yer.</p><b>Orhan T.</b></div>
+          <div class="ovgu alinti"><em class="tirnak">“</em><p>6 aydır konaklıyorum. Erciyes Üniversitesi'nde hemşirelik yapıyorum; hocalarım ve ben iyi ki burayı tercih etmişiz. Burada büyük ve güzel bir aileyiz.</p><b>Esengül C.</b></div>
+          <div class="ovgu alinti"><em class="tirnak">“</em><p>1,5 yıldır burada konaklıyorum. Güvenliği ve temizliği açısından gerçekten çok beğendiğim bir bina. Öğrenciyim; sınıf ve okul arkadaşlarıma tavsiye ediyorum.</p><b>Gamze A.</b></div>
+          <div class="ovgu alinti"><em class="tirnak">“</em><p>6 ay boyunca ekibimle burada konakladık. Temizlikler çok ince detaylıydı; beklentimizin çok üstünde oldu. Yine gelirsek yine burayı tercih edeceğiz.</p><b>Hacı U.</b></div>
+          <div class="ovgu alinti"><em class="tirnak">“</em><p>Tramvaya yakın, düşük katlı, güvenilir bir yer. Çalışanlar ilgili; her şey için teşekkürler.</p><b>Erkan K.</b></div>
+        </div>
+        <div class="ovgu-noktalar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <a class="tum-yorumlar" href="https://www.google.com/maps/place/Seyir+Evleri+Paradise+%C5%9Eube/@38.6822582,35.5549584,17z/data=!4m8!3m7!1s0x152b0de682167d09:0xdaf5bdb88e8900f1!8m2!3d38.6822582!4d35.5549584!9m1!1b1" target="_blank" rel="noopener">Tüm yorumları Google'da okuyun <svg class="i"><use href="#s-ok" /></svg></a>
+    </div>
+  </div>
+</section>
+
+<!-- 9 ─ Kiralama ve fiyat (yapışkan). Antrasit fiyat kartı: kira ekrana girerken sayarak çıkar; kaydırdıkça kartın içinde aidat ve faturalar,
+     altında kısa/uzun dönem gelir. Aylık kira 20.000 ₺ kullanıcıdan (21.12.2026); aidat 1.300 ₺ kullanıcıdan (21.12.2026).
+     Dönem bilgileri diğer binalardan alındı. -->
+<section class="sahne" id="kiralama" data-adimlar="4">
+  <div class="yapiskan tam">
+    <div class="ic">
+      <div class="bas"><div class="ust-yazi">Kiralama</div><h2 class="baslik">Geniş daire, <em>sade fiyat.</em></h2></div>
+      <div class="fiyat-kart">
+        <span class="fk-filigran" aria-hidden="true">₺</span>
+        <div class="fk-ust"><small>Aylık kira</small><span class="fk-etiket">1+1 · 2+1</span></div>
+        <div class="tutar"><b id="kira-sayi">20.000</b><span>₺ / ay</span></div>
+        <div class="fk-giderler">
+          <div class="fk-gider" data-adim="1"><span>Aidat</span><b>1.300 ₺ / ay</b></div>
+          <div class="fk-gider" data-adim="2"><span>Faturalar<small>Elektrik, su, doğalgaz</small></span><b>Kullandığınız kadar</b></div>
+        </div>
+      </div>
+      <div class="donemler">
+        <div class="donem" data-adim="3"><i><svg class="i"><use href="#s-takvim" /></svg></i><div><small>Kısa dönem</small><b>En az 1 ay</b></div></div>
+        <div class="donem" data-adim="3"><i><svg class="i"><use href="#s-bina" /></svg></i><div><small>Uzun dönem</small><b>Aylarca</b></div></div>
+      </div>
+      <p class="gunluk-not" data-adim="3"><svg class="i"><use href="#s-bilgi" /></svg>Günlük kiralama yapılmıyor; en kısa süre 1 ay.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 ─ Süreç (yapışkan): başvurudan anahtar teslimine. Kaydırdıkça çizgi dolar, sıradaki adım kart olarak öne çıkar. Adımlar örnektir. -->
+<section class="sahne" id="surec">
+  <div class="yapiskan tam">
+    <div class="ic">
+      <div class="bas"><div class="ust-yazi">Süreç</div><h2 class="baslik">Beş adımda <em>anahtar.</em></h2><p class="aciklama"><i class="ornek">Örnek adımlar</i></p></div>
+      <div class="adimlar" id="adimlar">
+        <div class="ray"><b id="adim-ray"></b></div>
+        <div class="adim"><span class="no">1</span><div><b>Bize yazın</b><span>Telefonla ya da WhatsApp'tan; giriş tarihini ve kalış süresini söyleyin.</span></div></div>
+        <div class="adim"><span class="no">2</span><div><b>Daireyi görün</b><span>Yerinde ya da görüntülü arama ile.</span></div></div>
+        <div class="adim"><span class="no">3</span><div><b>Sözleşme</b><span>Süre ve koşullar yazılı olarak belirlenir.</span></div></div>
+        <div class="adim"><span class="no">4</span><div><b>Ödeme</b><span>İlk ay kirası ödenir.</span></div></div>
+        <div class="adim"><span class="no">5</span><div><b>Anahtar teslim</b><span>Daire temiz ve hazır teslim edilir.</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 ─ Kapanış ve iletişim (yapışkan, canlı yeşil). Kaydırdıkça başlık, telefon ve düğmeler sırayla gelir; ışık döner. -->
+<section class="sahne" id="iletisim" data-adimlar="3">
+  <div class="yapiskan">
+    <div class="isik"></div>
+    <div class="ic">
+      <div class="marka"><span class="marka-simge"><svg class="i"><use href="#s-bina" /></svg></span>Ev Dünyası</div>
+      <h2>Sizi bekliyoruz.<em>Gelin, görün.</em></h2>
+      <div data-adim="1">
+        <div class="dugmeler">
+          <a class="dugme ara" href="tel:+905425233947"><svg class="i"><use href="#s-telefon" /></svg>Ara</a>
+          <a class="dugme wp" href="https://wa.me/905425233947?text=Merhaba%2C%20Ev%20D%C3%BCnyas%C4%B1%20Paradise%27taki%20daireler%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener"><svg class="i"><use href="#s-mesaj" /></svg>WhatsApp</a>
+        </div>
+        <!-- Numaralar düz satır; dokununca arar. -->
+        <p class="numaralar"><a href="tel:+905425233947">Cep <b>+90 542 523 39 47</b></a><a href="tel:+903523533040">Sabit hat <b>0352 353 30 40</b></a></p>
+      </div>
+      <!-- Ev Dünyası ofisi: kiralama görüşmesi için gelinen adres (Google Haritalar: Ev Dünyası, Bahçelievler, Hayyam Cd. No7/A,
+           38280 Talas/Kayseri; 38.6852933, 35.5523365). "Ofise yol tarifi" Google Haritalar'da yol tarifi açar. -->
+      <div class="ofis" data-adim="2">
+        <small>Ofisimiz</small>
+        <span>Bahçelievler, Hayyam Cd. No:7/A, Talas / Kayseri</span>
+        <a href="https://www.google.com/maps/dir/?api=1&destination=38.6852933%2C35.5523365" target="_blank" rel="noopener">Ofise yol tarifi <svg class="i"><use href="#s-ileri" /></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+  // ---------- Yardımcılar ----------
+  const $ = (s, k = document) => k.querySelector(s);
+  const $$ = (s, k = document) => [...k.querySelectorAll(s)];
+  const sinirla = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const yumusat = (t) => 1 - Math.pow(1 - t, 3);
+
+  // Bir yapışkan bölümün kaydırma ilerlemesi: 0 (bölüm başı ekranın üstünde) – 1 (yapışkan alan bitti).
+  function ilerleme(bolum) {
+    const r = bolum.getBoundingClientRect();
+    const ekran = bolum.querySelector('.yapiskan').offsetHeight;
+    if (r.height - ekran < 1) return 0; // tek ekran boyundaki bölümde (yana kaydırmalı gezinti, galeri) ilerleme yok
+    return sinirla(-r.top / (r.height - ekran));
+  }
+  // Bölüm ekrana girmeye başladığı andan, yapışkan alanın "pay" kadarı geçilene dek 0 → 1 (sayaçlar boş görünmesin diye erken başlar).
+  function girisIlerleme(bolum, pay) {
+    const r = bolum.getBoundingClientRect(), H = innerHeight;
+    return sinirla((H - r.top) / (H + pay * (r.height - H)));
+  }
+  // Bir grupta yalnız sıradakine sınıf verir.
+  function tekiniSec(liste, sira, sinif = 'etkin') { liste.forEach((e, i) => e.classList.toggle(sinif, i === sira)); }
+
+  const kapak = $('#kapak'), kapakFoto = $('#kapak-foto'), kapakYazi = $('#kapak-yazi'), kapakKarart = $('#kapak-karart');
+  const yolculuklar = $$('.yolculuk').map((b) => ({ b, rota: $('.rota', b), ray: $('.ray b', b), figur: $('.figur', b), ikon: $('.figur svg', b), duraklar: $$('.durak', b), sayac: $('.sayac-alani b', b), sonY: -1, zaman: 0 }));
+  const konum = $('#konum'), konumNoktalar = $$('.harita .nokta'), konumHatlar = $$('.harita .hat'), konumAdlar = $$('.harita-acik span');
+  const yorumlar = $('#yorumlar'), ovguler = $$('.ovgu'), ovguNoktalar = $$('.ovgu-noktalar i');
+  const kiralama = $('#kiralama'), kiraSayi = $('#kira-sayi');
+  const surec = $('#surec'), surecAdimlar = $$('#adimlar .adim');
+  // ---------- 8. Gerçek harita (Leaflet) ----------
+  // Bina ve çevredeki yerler Google Haritalar koordinatlarında (19.12.2026).
+  const MERKEZ = [38.6822582, 35.5549584];
+  const YERLER = [
+    { ad: 'Otobüs durağı', k: [38.682975, 35.555299], r: '#2563eb', s: 's-otobus' },
+    { ad: 'Gazi Yusuf Turgay Parkı', k: [38.6841797, 35.5550965], r: '#0f9d58', s: 's-agac' },
+    { ad: 'Tramvay durağı', k: [38.6886248, 35.5547493], r: '#d14343', s: 's-tramvay' },
+    { ad: 'Kafeler Caddesi', k: [38.686448, 35.54491], r: '#b45309', s: 's-kahve' },
+  ];
+  let haritaL = null, yerIsaretleri = [], baglanti = null, konumSon = -1;
+  if (window.L) {
+    try {
+      const dokunmatik = L.Browser.mobile;
+      $('.harita').classList.add('gercek'); // önce görünür olsun: Leaflet kurulurken kutunun boyutunu ölçer
+      haritaL = L.map('gercek-harita', { scrollWheelZoom: false, dragging: !dokunmatik, tap: false, zoomSnap: 0.5, fadeAnimation: false }).setView(MERKEZ, 17);
+      // Harita görüntüleri Esri'den (anahtar gerektirmez). Uydu: hava fotoğrafı + üstünde yol adları; Harita: sokak haritası.
+      const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+      const esriKaynak = 'Esri, Maxar, Earthstar Geographics, OpenStreetMap';
+      const uydu = L.layerGroup([
+        L.tileLayer(ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: esriKaynak }),
+        L.tileLayer(ESRI + 'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }),
+      ]).addTo(haritaL);
+      const sokak = L.tileLayer(ESRI + 'World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: esriKaynak });
+      // Sağ üstte Uydu / Harita seçimi.
+      $$('.harita-secim button').forEach((d) => d.addEventListener('click', () => {
+        const uyduMu = d.dataset.katman === 'uydu';
+        if (uyduMu) { haritaL.removeLayer(sokak); uydu.addTo(haritaL); } else { haritaL.removeLayer(uydu); sokak.addTo(haritaL); }
+        $$('.harita-secim button').forEach((b) => b.classList.toggle('etkin', b === d));
+      }));
+      baglanti = L.polyline([MERKEZ, YERLER[0].k], { color: '#ffffff', weight: 3, dashArray: '6 8', className: 'gh-baglanti', interactive: false }).addTo(haritaL);
+      yerIsaretleri = YERLER.map((y) => L.marker(y.k, {
+        keyboard: false, title: y.ad,
+        icon: L.divIcon({ className: 'gh-yer', iconSize: [32, 32], iconAnchor: [16, 16], html: `<span style="--r: ${y.r}"><svg class="i"><use href="#${y.s}" /></svg></span><b>${y.ad}</b>` }),
+      }).addTo(haritaL));
+      L.marker(MERKEZ, {
+        keyboard: false, zIndexOffset: 1000, title: 'Ev Dünyası Paradise',
+        icon: L.divIcon({ className: 'gh-bina', iconSize: [46, 46], iconAnchor: [23, 23], html: '<span class="gh-halka"></span><span class="gh-bina-ic"><svg class="i"><use href="#s-bina" /></svg></span><b>Ev Dünyası Paradise</b>' }),
+      }).addTo(haritaL);
+      L.control.scale({ imperial: false }).addTo(haritaL);
+      haritaL.attributionControl.setPrefix(false);
+      haritaL.fitBounds(L.latLngBounds([MERKEZ, ...YERLER.map((y) => y.k)]), { padding: [44, 44] });
+      $('.harita .not').textContent = dokunmatik ? 'İki parmakla gezin' : 'Sürükleyerek gezin';
+
+      // Ekranda kısa süre görünen ipucu (ör. tekerlekle yakınlaştırma için Ctrl).
+      const kutuH = $('.harita'), ipucu = document.createElement('div');
+      ipucu.className = 'harita-ipucu'; kutuH.appendChild(ipucu);
+      let ipucuZaman = 0;
+      const ipucuGoster = (yazi) => { ipucu.textContent = yazi; ipucu.classList.add('gorunur'); clearTimeout(ipucuZaman); ipucuZaman = setTimeout(() => ipucu.classList.remove('gorunur'), 1400); };
+
+      // Tekerlek: sayfa kaymaya devam etsin diye harita yalnız Ctrl ile (dizüstü dokunmatik yüzeyde iki parmak sıkıştırma da
+      // Ctrl+tekerlek gönderir) ya da tam ekranda yakınlaşır.
+      kutuH.addEventListener('wheel', (o) => {
+        if (kutuH.classList.contains('tam-ekran')) return;
+        if (o.ctrlKey) { o.preventDefault(); haritaL.setZoom(haritaL.getZoom() + (o.deltaY < 0 ? 0.5 : -0.5)); }
+        else ipucuGoster('Yakınlaştırmak için Ctrl + tekerlek');
+      }, { passive: false });
+      // Telefonda tek parmakla haritaya dokunulunca iki parmak ipucu.
+      if (dokunmatik) kutuH.addEventListener('touchmove', (o) => { if (!kutuH.classList.contains('tam-ekran') && o.touches.length === 1) ipucuGoster('İki parmakla gezin ya da büyütün'); }, { passive: true });
+
+      // Tam ekran aç / kapat: açıkken tek parmakla sürükleme ve tekerlek açık, sayfa arkada kaymaz.
+      const buyut = $('#harita-buyut');
+      buyut.addEventListener('click', () => {
+        const ac = !kutuH.classList.contains('tam-ekran');
+        kutuH.classList.toggle('tam-ekran', ac);
+        document.documentElement.style.overflow = ac ? 'hidden' : '';
+        document.documentElement.classList.toggle('harita-tam', ac);
+        buyut.querySelector('use').setAttribute('href', ac ? '#s-kapat' : '#s-buyut');
+        buyut.querySelector('span').textContent = ac ? 'Kapat' : 'Haritayı büyüt';
+        if (ac) { haritaL.dragging.enable(); haritaL.scrollWheelZoom.enable(); }
+        else { if (dokunmatik) haritaL.dragging.disable(); haritaL.scrollWheelZoom.disable(); }
+        setTimeout(() => { haritaL.invalidateSize(); if (!ac) haritaL.fitBounds(L.latLngBounds([MERKEZ, ...YERLER.map((y) => y.k)]), { padding: [44, 44] }); }, 60);
+      });
+      addEventListener('keydown', (o) => { if (o.key === 'Escape' && kutuH.classList.contains('tam-ekran')) buyut.click(); });
+      addEventListener('resize', () => haritaL.invalidateSize());
+    } catch (hata) { haritaL = null; $('.harita').classList.remove('gercek'); }
+  }
+
+  const adimliBolumler = $$('.sahne').map((b) => ({ b, n: Number(b.dataset.adimlar || 1), ogeler: $$('[data-adim]', b) }));
+  const galeriAlan = $('#galeri-alan'), galeriKartlar = $$('.galeri-kart');
+  const ustCubuk = $('#ust-cubuk');
+  const belirenler = $$('.belir');
+  // ---------- 3. Gezinti: yana kaydırmalı fotoğraf şeridi ----------
+  // Şerit kaydıkça ortadaki fotoğrafın sırası bulunur; oda adı, eşyalar, sayaç ve alttaki çizgiler ona göre değişir.
+  const gzSerit = $('#gz-serit'), gzKatlar = $$('.kat', gzSerit), gzMetinler = $$('.gz-m'), gzCizgiler = $$('.gz-cubuk i');
+  const gzSayac = $('.gezinti .sayac'), gzCip = $('.gezinti .oda-cip'), gzIpucu = $('#gz-ipucu'), gzOklar = $$('.gz-foto .yan-ok');
+  let gzSon = -1;
+  function gezintiGuncelle() {
+    const n = gzKatlar.length, sira = Math.max(0, Math.min(n - 1, Math.round(gzSerit.scrollLeft / gzSerit.clientWidth)));
+    if (sira === gzSon) return;
+    gzSon = sira;
+    tekiniSec(gzMetinler, sira);
+    tekiniSec(gzCizgiler, sira);
+    gzSayac.textContent = `${sira + 1} / ${n}`;
+    gzCip.textContent = gzMetinler[sira].querySelector('h3').textContent;
+    gzOklar[0].disabled = sira === 0; gzOklar[1].disabled = sira === n - 1;
+    if (sira > 0) gzIpucu.classList.add('gizli');
+  }
+  const gezintiGit = (sira) => gzSerit.scrollTo({ left: sira * gzSerit.clientWidth, behavior: 'smooth' });
+  gzSerit.addEventListener('scroll', gezintiGuncelle, { passive: true });
+  gzOklar[0].addEventListener('click', () => gezintiGit(gzSon - 1));
+  gzOklar[1].addEventListener('click', () => gezintiGit(gzSon + 1));
+  gzCizgiler.forEach((c, i) => c.addEventListener('click', () => gezintiGit(i)));
+  gezintiGuncelle();
+
+  // ---------- 4. Galeri: yana kaydırmalı şerit; ekranın ortasına en yakın kart tam boyuta büyür ----------
+  const galeriOklar = $$('.galeri-kap .yan-ok');
+  function galeriGuncelle() {
+    const kutu = galeriAlan.getBoundingClientRect(), orta = kutu.left + kutu.width / 2;
+    let yakin = 0, enAz = Infinity;
+    galeriKartlar.forEach((k, i) => {
+      const r = k.getBoundingClientRect(), fark = Math.abs(r.left + r.width / 2 - orta);
+      k.style.setProperty('--b', (1 - Math.min(0.5, fark / kutu.width) * 0.2).toFixed(3));
+      if (fark < enAz) { enAz = fark; yakin = i; }
+    });
+    galeriAlan.dataset.sira = yakin;
+    galeriOklar[0].disabled = yakin === 0; galeriOklar[1].disabled = yakin === galeriKartlar.length - 1;
+  }
+  const galeriGit = (sira) => { const k = galeriKartlar[Math.max(0, Math.min(galeriKartlar.length - 1, sira))]; galeriAlan.scrollTo({ left: k.offsetLeft - (galeriAlan.clientWidth - k.offsetWidth) / 2, behavior: 'smooth' }); };
+  galeriAlan.addEventListener('scroll', galeriGuncelle, { passive: true });
+  galeriOklar[0].addEventListener('click', () => galeriGit(Number(galeriAlan.dataset.sira) - 1));
+  galeriOklar[1].addEventListener('click', () => galeriGit(Number(galeriAlan.dataset.sira) + 1));
+  addEventListener('resize', () => { gezintiGuncelle(); galeriGuncelle(); });
+  galeriGuncelle();
+
+  function guncelle() {
+    const H = innerHeight;
+
+    // 1. Kapak: fotoğraf 1,05'ten 1'e uzaklaşır, ekran kararır, yazı yukarı kayıp söner.
+    {
+      const p = ilerleme(kapak);
+      kapakFoto.style.transform = `scale(${1.05 - 0.05 * yumusat(p)})`;
+      kapakKarart.style.opacity = String(1 + p * 0.3);
+      kapakFoto.style.opacity = String(1 - sinirla((p - 0.55) / 0.45) * 0.6);
+      kapakYazi.style.transform = `translateY(${-p * 70}px)`;
+      kapakYazi.style.opacity = String(1 - sinirla((p - 0.45) / 0.45));
+    }
+
+    // 5–6. Ulaşım: yürüyüş ve tramvay yolculuğu. Figür hat boyunca iner; geçtiği durakların noktası dolar,
+    //    en son geçtiği durak "burada" olur. Sayaç, figürün yerine göre iki durağın dakikası arasında hesaplanır.
+    //    Kaydırma sürerken figür "hareket" sınıfı alır (yaya adım atar, tramvay sarsılır); durunca 180 ms sonra durur.
+    yolculuklar.forEach((g) => {
+      const p = yumusat(sinirla(ilerleme(g.b) / 0.9));
+      const y = p * (g.rota.offsetHeight - 28);
+      g.figur.style.top = 14 + y + 'px';
+      g.ray.style.height = y + 'px';
+      const noktalar = g.duraklar.map((d) => [d.offsetTop - 14, Number(d.dataset.dk)]);
+      let dk = noktalar[0][1], son = 0;
+      for (let i = 1; i < noktalar.length; i++) {
+        const [y0, d0] = noktalar[i - 1], [y1, d1] = noktalar[i];
+        if (y < y1 - 1) { dk = d0 + (d1 - d0) * sinirla((y - y0) / Math.max(1, y1 - y0)); break; }
+        dk = d1; son = i;
+      }
+      g.sayac.textContent = Math.round(dk);
+      g.duraklar.forEach((d, i) => { d.classList.toggle('gecildi', i <= son); d.classList.toggle('burada', i === son); });
+      // Tramvay ve otobüs bölümünde figür, gidilen durağın aracına dönüşür (data-arac).
+      //    Durağın üstündeyken (8 px içinde) o durağın aracı, iki durak arasındayken gidilen durağın aracı gösterilir.
+      const sonraki = y - noktalar[son][0] < 8 ? g.duraklar[son] : g.duraklar[Math.min(son + 1, g.duraklar.length - 1)];
+      if (sonraki.dataset.arac) {
+        const kullan = g.ikon.querySelector('use'), href = sonraki.dataset.arac === 'otobus' ? '#s-otobus' : '#s-tramvay';
+        if (kullan && kullan.getAttribute('href') !== href) kullan.setAttribute('href', href);
+      }
+      if (Math.abs(y - g.sonY) > 0.5) {
+        g.sonY = y;
+        g.ikon.classList.add('hareket');
+        clearTimeout(g.zaman);
+        g.zaman = setTimeout(() => g.ikon.classList.remove('hareket'), 180);
+      }
+    });
+
+    // Kaydırma adımları (data-adimlar / data-adim) ve --p: her yapışkan bölüm ilerlemesini CSS'e verir;
+    //    adımlı bölümlerde sırası gelen öğe açılır, açılırken içindeki rakam sayarak artar.
+    adimliBolumler.forEach((g) => {
+      const p = ilerleme(g.b);
+      g.b.style.setProperty('--p', p.toFixed(4));
+      g.ogeler.forEach((e) => {
+        const ac = p >= (Number(e.dataset.adim) / g.n) * 0.9;
+        if (ac && !e.classList.contains('acik')) $$('[data-say]', e).forEach(say);
+        e.classList.toggle('acik', ac);
+      });
+    });
+
+    // 8. Konum: kaydırdıkça otobüs durağı, park, tramvay durağı ve Kafeler Caddesi sırayla yanar; altındaki adı da vurgulanır.
+    {
+      const sira = Math.min(konumNoktalar.length - 1, Math.floor(ilerleme(konum) * konumNoktalar.length));
+      [konumNoktalar, konumHatlar, konumAdlar].forEach((liste) => tekiniSec(liste, sira));
+      // Gerçek haritada da aynı yer büyür, adı görünür, binadan ona kesik çizgi çekilir.
+      if (haritaL && sira !== konumSon) {
+        konumSon = sira;
+        yerIsaretleri.forEach((m, i) => { const e = m.getElement(); if (e) e.classList.toggle('etkin', i === sira); });
+        baglanti.setLatLngs([MERKEZ, YERLER[sira].k]);
+      }
+    }
+
+    // 8b. Yorumlar: kaydırdıkça misafir yorumları sırayla gelir; alttaki noktalar hangisinde olunduğunu gösterir.
+    {
+      const sira = Math.min(ovguler.length - 1, Math.floor(sinirla(ilerleme(yorumlar) / 0.95) * ovguler.length));
+      tekiniSec(ovguler, sira);
+      tekiniSec(ovguNoktalar, sira);
+    }
+    // 9. Kiralama: bölüm ekrana girerken kira 0'dan 20.000 ₺'ye sayar (yüzer yüzer).
+    kiraSayi.textContent = (Math.round((20000 * yumusat(girisIlerleme(kiralama, 0.2))) / 100) * 100).toLocaleString('tr-TR');
+
+    // 10. Süreç: kaydırdıkça çizgi dolar, numaralar yanar; sıradaki adım kart olarak öne çıkar.
+    {
+      const p = ilerleme(surec), n = surecAdimlar.length;
+      const sira = Math.min(n - 1, Math.floor(p * n));
+      $('#adim-ray').style.height = sinirla((p * n - 0.5) / (n - 1)) * 100 + '%';
+      surecAdimlar.forEach((a, i) => { a.classList.toggle('yandi', i <= sira); a.classList.toggle('simdi', i === sira); });
+    }
+
+    // Üst çubuk: kapağın yarısından sonra belirir; koyu bölümde koyulaşır.
+    {
+      ustCubuk.classList.toggle('gorunur', scrollY > kapak.offsetHeight * 0.55);
+      const ust = document.elementFromPoint(innerWidth / 2, 70);
+      const bolum = ust && ust.closest('section');
+      ustCubuk.classList.toggle('koyu-zemin', !!bolum && (bolum.classList.contains('koyu') || bolum.classList.contains('yesil')));
+    }
+
+    // Kaydırınca beliren öğeler; içlerindeki rakamlar görününce sayarak artar.
+    belirenler.forEach((e) => {
+      if (e.classList.contains('gorunur') || e.getBoundingClientRect().top > H * 0.88) return;
+      e.classList.add('gorunur');
+      $$('[data-say]', e).forEach(say);
+    });
+
+    $('#ilerleme').style.width = (scrollY / (document.documentElement.scrollHeight - H)) * 100 + '%';
+  }
+
+  // Sayı sıfırdan hedefe 1,2 saniyede artar (20.000 gibi binlik ayraçla).
+  function say(e) {
+    const hedef = Number(e.dataset.say), bas = performance.now();
+    (function ciz(an) {
+      const t = yumusat(sinirla((an - bas) / 1200));
+      e.textContent = Math.round(hedef * t).toLocaleString('tr-TR');
+      if (t < 1) requestAnimationFrame(ciz);
+    })(bas);
+  }
+
+  // Kaydırma her karede bir kez işlenir.
+  let bekliyor = false;
+  addEventListener('scroll', () => {
+    if (bekliyor) return;
+    bekliyor = true;
+    requestAnimationFrame(() => { bekliyor = false; guncelle(); });
+  }, { passive: true });
+  addEventListener('resize', guncelle);
+
+  // Sayfa içi bağlantılar (Yol tarifi, Nasıl giderim): bölümün başına yumuşak kayar; üst çubuk başlığı örtmesin.
+  $$('a[data-kay]').forEach((a) => a.addEventListener('click', (o) => {
+    o.preventDefault();
+    scrollTo({ top: $(a.getAttribute('href')).offsetTop - 10, behavior: 'smooth' });
+  }));
+
+  // Adresi kopyala: panoya yazar, düğme 2 saniye yeşil "Kopyalandı" olur.
+  const ADRES = 'Ev Dünyası Paradise, Düvencikuyu Sokak No:9, 38280 Talas/Kayseri';
+
+  // 4b. Tanıtım videosu: ekrana girince sessiz oynar, ekrandan çıkınca durur (pil ve veri harcamasın).
+  const tanitimVideo = $('#tanitim-video');
+  if (tanitimVideo && 'IntersectionObserver' in window) {
+    new IntersectionObserver((girisler) => girisler.forEach((g) => {
+      if (g.isIntersecting) tanitimVideo.play().catch(() => {}); else tanitimVideo.pause();
+    }), { threshold: 0.5 }).observe(tanitimVideo);
+  }
+  $('#adres-kopyala').addEventListener('click', async (o) => {
+    const d = o.currentTarget, yazi = d.querySelector('span');
+    try { await navigator.clipboard.writeText(ADRES); } catch {
+      const t = document.createElement('textarea'); t.value = ADRES; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove();
+    }
+    d.classList.add('tamam'); yazi.textContent = 'Kopyalandı';
+    setTimeout(() => { d.classList.remove('tamam'); yazi.textContent = 'Adresi kopyala'; }, 2000);
+  });
+
+  // Ekran görüntüsü için: adres satırında ?y=1200 verilirse sayfa o noktaya kaydırılır.
+  const yAdres = new URLSearchParams(location.search).get('y');
+  if (yAdres) scrollTo(0, Number(yAdres));
+  guncelle();
+</script>
+</body>
+</html>
