@@ -126,6 +126,10 @@
   #kapak .alt { margin-top: 18px; font-size: 12px; font-weight: 600; letter-spacing: 0.26em; text-transform: uppercase; color: #e5e5ea; animation: yaziGir 1s 0.7s both; }
   #kapak .cta { display: inline-flex; align-items: center; height: 48px; margin-top: 28px; padding: 0 30px; border-radius: 980px; font-size: 15px; font-weight: 500; letter-spacing: 0.04em; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75); transition: background 0.25s, color 0.25s; animation: yaziGir 1s 0.9s both; }
   #kapak .cta:hover { color: #000; background: #fff; }
+  /* Kapak videosu (Paradise ve Nişantaşı): sessiz döner; kapağa ya da düğmeye dokununca tam ekran ve sesli açılır. */
+  #kapak video.foto { object-position: 50% 50%; cursor: pointer; }
+  #kapak .kapak-video-dugme { display: flex; width: fit-content; align-items: center; gap: 8px; margin: 14px auto 0; padding: 8px 16px 8px 12px; border: 0; border-radius: 999px; font: 600 13.5px var(--yazi-tipi); color: #fff; background: rgba(255, 255, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); cursor: pointer; animation: yaziGir 1s 1.1s both; }
+  #kapak .kapak-video-dugme svg { width: 18px; height: 18px; fill: currentColor; stroke: none; }
   @keyframes kelimeGir { from { opacity: 0; transform: translateY(0.4em); filter: blur(10px); } }
   @keyframes yaziGir { from { opacity: 0; transform: translateY(16px); } }
 
@@ -597,6 +601,7 @@
   <symbol id="s-kapat" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></symbol>
   <symbol id="s-ileri" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></symbol>
   <symbol id="s-ok" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></symbol>
+  <symbol id="s-oynat" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></symbol>
   <symbol id="s-fabrika" viewBox="0 0 24 24"><path d="M3 21V10l6 4v-4l6 4V5h4v16z" /><path d="M7 17h2M12 17h2" /></symbol>
   <symbol id="s-rutbe" viewBox="0 0 24 24"><path d="m5 9 7-4 7 4M5 14l7-4 7 4M5 19l7-4 7 4" /></symbol>
 </svg>
@@ -615,11 +620,10 @@
 <section class="sahne koyu" id="kapak">
   <div class="yapiskan">
     <div class="kapak-foto">
-      <!-- Kapak: gün batımında havadan çekilmiş köşe fotoğrafı (kullanıcı daha güzel bir fotoğraf istedi, 21.12.2026). Telefonda dikey kapak: köşe büyük, üstte gökyüzü, altı koyuya geçer. -->
-      <picture>
-        <source media="(max-width: 700px)" srcset="gorseller/kapak-dikey.jpg" />
-        <img class="foto" id="kapak-foto" src="gorseller/kapak.jpg" alt="Ev Dünyası Paradise binası" fetchpriority="high" />
-      </picture>
+      <!-- Kapakta tanıtım videosu sessiz döner (kullanıcı isteği, 21.12.2026); dokununca tam ekran ve sesli açılır.
+           Videonun başında "seyir" logosu çıktığı için oynatma 5. saniyeden başlar ve bitince yine 5. saniyeye döner.
+           Video yüklenene dek gün batımı fotoğrafı (kapak.jpg) görünür. -->
+      <video class="foto" id="kapak-foto" src="video/paradise.mp4#t=5" poster="gorseller/kapak.jpg" autoplay muted playsinline preload="auto" aria-label="Ev Dünyası Paradise tanıtım videosu"></video>
     </div>
     <div class="karart" id="kapak-karart"></div>
     <div class="kapak-ust"><span class="marka-satir">Ev Dünyası</span><span class="marka-alt">Paradise · Talas</span></div>
@@ -628,6 +632,7 @@
       <h1 class="slogan">Sabah kahveniz<br /><i>balkonunuzda.</i></h1>
       <p class="alt">Balkonlu 1+1 ve 2+1 · Talas</p>
       <a class="cta" href="#gezinti" data-kay>Daireyi keşfedin</a>
+      <button type="button" class="kapak-video-dugme" id="kapak-video-dugme"><svg class="i"><use href="#s-oynat" /></svg>Videoyu tam ekran izleyin</button>
     </div>
   </div>
 </section>
@@ -708,19 +713,6 @@
       <button type="button" class="yan-ok ileri" aria-label="Sonraki fotoğraf"><svg class="i"><use href="#s-ileri" /></svg></button>
     </div>
     <p class="not">Eşyaların rengi daireye göre değişebilir.</p>
-  </div>
-</section>
-
-<!-- 4b ─ Tanıtım videosu (kullanıcıdan: "TANITIM VİDEOLAR\paradise.mp4", 24 sn). Telefonda hızlı açılsın diye 4K asıl dosya
-     720p'ye küçültüldü (10,8 MB). Video ekrana girince sessiz oynar, çıkınca durur; ses için videoya dokunulur. -->
-<!-- "sahne" sınıfı yok: kaydırma efekti olan bölümlerin yapışkan alanı (.yapiskan) bu bölümde bulunmaz. -->
-<section class="video-bolum" id="video">
-  <div class="ic">
-    <div class="bas"><div class="ust-yazi">Video</div><h2 class="baslik">Paradise'ı <em>havadan görün.</em></h2></div>
-    <div class="video-kutu">
-      <video id="tanitim-video" src="video/paradise.mp4" poster="gorseller/bina-3.jpg" muted loop playsinline preload="metadata" controls></video>
-    </div>
-    <p class="not">Sesi açmak için videoya dokunun.</p>
   </div>
 </section>
 
@@ -1215,13 +1207,26 @@
   // Adresi kopyala: panoya yazar, düğme 2 saniye yeşil "Kopyalandı" olur.
   const ADRES = 'Ev Dünyası Paradise, Düvencikuyu Sokak No:9, 38280 Talas/Kayseri';
 
-  // 4b. Tanıtım videosu: ekrana girince sessiz oynar, ekrandan çıkınca durur (pil ve veri harcamasın).
-  const tanitimVideo = $('#tanitim-video');
-  if (tanitimVideo && 'IntersectionObserver' in window) {
-    new IntersectionObserver((girisler) => girisler.forEach((g) => {
-      if (g.isIntersecting) tanitimVideo.play().catch(() => {}); else tanitimVideo.pause();
-    }), { threshold: 0.5 }).observe(tanitimVideo);
+  // 1. Kapak videosu: kapağa ya da düğmeye dokununca tam ekran ve sesli açılır (iPhone'da webkitEnterFullscreen);
+  //    tam ekrandan çıkınca yeniden sessiz ve düğmesiz döner. "Daireyi keşfedin" bağlantısı bundan etkilenmez.
+  const kapakVideo = $('#kapak-foto');
+  // Videonun başındaki logolu kısım atlanır: oynatma hep 5. saniyeden başlar, bitince yine 5. saniyeye döner.
+  const KAPAK_BASLANGIC = 5;
+  const kapakBasaAl = () => { try { kapakVideo.currentTime = KAPAK_BASLANGIC; } catch (h) {} };
+  kapakVideo.addEventListener('loadedmetadata', () => { if (kapakVideo.currentTime < KAPAK_BASLANGIC) kapakBasaAl(); });
+  kapakVideo.addEventListener('timeupdate', () => { if (kapakVideo.currentTime < KAPAK_BASLANGIC - 0.3) kapakBasaAl(); });
+  kapakVideo.addEventListener('ended', () => { kapakBasaAl(); kapakVideo.play().catch(() => {}); });
+  function kapakVideoTamEkran() {
+    kapakVideo.muted = false; kapakVideo.controls = true;
+    kapakVideo.play().catch(() => {});
+    if (kapakVideo.requestFullscreen) kapakVideo.requestFullscreen().catch(() => {});
+    else if (kapakVideo.webkitEnterFullscreen) kapakVideo.webkitEnterFullscreen();
   }
+  function kapakVideoSessiz() { kapakVideo.muted = true; kapakVideo.controls = false; kapakVideo.play().catch(() => {}); }
+  $('#kapak').addEventListener('click', (o) => { if (!o.target.closest('.cta')) kapakVideoTamEkran(); });
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) kapakVideoSessiz(); });
+  kapakVideo.addEventListener('webkitendfullscreen', kapakVideoSessiz);
+
   $('#adres-kopyala').addEventListener('click', async (o) => {
     const d = o.currentTarget, yazi = d.querySelector('span');
     try { await navigator.clipboard.writeText(ADRES); } catch {
